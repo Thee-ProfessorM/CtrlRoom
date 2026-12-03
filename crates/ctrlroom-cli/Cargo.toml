@@ -1,0 +1,15 @@
+[package]
+name = "ctrlroom-cli"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Developer command line for the CtrlRoom engine (synthetic data, scans, plans)"
+
+[[bin]]
+name = "ctrlroom-cli"
+path = "src/main.rs"
+
+[dependencies]
+ctrlroom-core = { path = "../ctrlroom-core" }
+anyhow.workspace = true
+serde_json.workspace = true

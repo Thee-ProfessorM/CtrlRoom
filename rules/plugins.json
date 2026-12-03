@@ -1,0 +1,2764 @@
+{
+ "version": 1,
+ "note": "Bundled plugin knowledge. Patterns are matched against the plugin name with spaces and punctuation removed, lowercase. The longest matching pattern wins. Manufacturer here is a fallback; FL Studio's own scan data always wins. Add your own rules in user-rules.json in the CtrlRoom data folder using the same format.",
+ "plugins": [
+  {
+   "patterns": [
+    "fetcompressor"
+   ],
+   "name": "FET Compressor",
+   "kind": "effect",
+   "category": "Dynamics",
+   "subcategory": "FET",
+   "tags": [
+    "compressor",
+    "fet"
+   ]
+  },
+  {
+   "patterns": [
+    "gemcompla"
+   ],
+   "name": "Gem Comp LA",
+   "kind": "effect",
+   "category": "Dynamics",
+   "manufacturer": "Overloud",
+   "subcategory": "Optical",
+   "tags": [
+    "compressor",
+    "optical",
+    "la-2a style"
+   ]
+  },
+  {
+   "patterns": [
+    "gemcomp76"
+   ],
+   "name": "Gem Comp76",
+   "kind": "effect",
+   "category": "Dynamics",
+   "manufacturer": "Overloud",
+   "subcategory": "FET",
+   "tags": [
+    "compressor",
+    "fet",
+    "1176 style"
+   ]
+  },
+  {
+   "patterns": [
+    "gemcomp160"
+   ],
+   "name": "Gem Comp160",
+   "kind": "effect",
+   "category": "Dynamics",
+   "manufacturer": "Overloud",
+   "subcategory": "VCA",
+   "tags": [
+    "compressor",
+    "vca",
+    "160 style"
+   ]
+  },
+  {
+   "patterns": [
+    "gemcomp670"
+   ],
+   "name": "Gem Comp670",
+   "kind": "effect",
+   "category": "Dynamics",
+   "manufacturer": "Overloud",
+   "subcategory": "Vari-Mu",
+   "tags": [
+    "compressor",
+    "vari-mu",
+    "670 style"
+   ]
+  },
+  {
+   "patterns": [
+    "ghzla210",
+    "la210"
+   ],
+   "name": "LA-210",
+   "kind": "effect",
+   "category": "Dynamics",
+   "manufacturer": "Goodhertz",
+   "subcategory": "Optical",
+   "tags": [
+    "compressor",
+    "optical"
+   ]
+  },
+  {
+   "patterns": [
+    "vulfcompressor",
+    "ghzvulf"
+   ],
+   "name": "Vulf Compressor",
+   "kind": "effect",
+   "category": "Dynamics",
+   "manufacturer": "Goodhertz",
+   "subcategory": "Digital",
+   "tags": [
+    "compressor",
+    "lo-fi",
+    "pumping"
+   ]
+  },
+  {
+   "patterns": [
+    "theglue"
+   ],
+   "name": "The Glue",
+   "kind": "effect",
+   "category": "Dynamics",
+   "manufacturer": "Cytomic",
+   "subcategory": "VCA",
+   "tags": [
+    "compressor",
+    "bus",
+    "vca"
+   ]
+  },
+  {
+   "patterns": [
+    "tubetechcl1b",
+    "cl1b"
+   ],
+   "name": "Tube-Tech CL 1B",
+   "kind": "effect",
+   "category": "Dynamics",
+   "manufacturer": "Softube",
+   "subcategory": "Optical",
+   "tags": [
+    "compressor",
+    "optical",
+    "vocal"
+   ]
+  },
+  {
+   "patterns": [
+    "comebackkid"
+   ],
+   "name": "Comeback Kid",
+   "kind": "effect",
+   "category": "Delay",
+   "manufacturer": "Baby Audio",
+   "subcategory": "Analog",
+   "tags": [
+    "delay",
+    "creative"
+   ]
+  },
+  {
+   "patterns": [
+    "freshair"
+   ],
+   "name": "Fresh Air",
+   "kind": "effect",
+   "category": "Saturation",
+   "manufacturer": "Slate Digital",
+   "subcategory": "Exciter",
+   "tags": [
+    "exciter",
+    "air",
+    "vocal"
+   ]
+  },
+  {
+   "patterns": [
+    "proq"
+   ],
+   "name": "Pro-Q",
+   "kind": "effect",
+   "category": "EQ",
+   "manufacturer": "FabFilter",
+   "subcategory": "Dynamic",
+   "tags": [
+    "eq",
+    "dynamic eq",
+    "surgical",
+    "linear phase"
+   ]
+  },
+  {
+   "patterns": [
+    "smarteq"
+   ],
+   "name": "smart:EQ",
+   "kind": "effect",
+   "category": "EQ",
+   "manufacturer": "sonible",
+   "subcategory": "Dynamic",
+   "tags": [
+    "eq",
+    "ai assisted"
+   ]
+  },
+  {
+   "patterns": [
+    "bassxxl"
+   ],
+   "name": "Bass XXL",
+   "kind": "effect",
+   "category": "Creative FX",
+   "tags": [
+    "bass",
+    "low end"
+   ]
+  },
+  {
+   "patterns": [
+    "icons"
+   ],
+   "name": "ICONS",
+   "kind": "effect",
+   "category": "Creative FX"
+  },
+  {
+   "patterns": [
+    "rc20",
+    "retrocolor"
+   ],
+   "name": "RC-20 Retro Color",
+   "kind": "effect",
+   "category": "Creative FX",
+   "manufacturer": "XLN Audio",
+   "subcategory": "Texture",
+   "tags": [
+    "lo-fi",
+    "texture",
+    "vinyl"
+   ]
+  },
+  {
+   "patterns": [
+    "rx950"
+   ],
+   "name": "RX950",
+   "kind": "effect",
+   "category": "Creative FX",
+   "subcategory": "Lo-fi",
+   "tags": [
+    "lo-fi",
+    "sampler emulation"
+   ]
+  },
+  {
+   "patterns": [
+    "supervhs"
+   ],
+   "name": "Super VHS",
+   "kind": "effect",
+   "category": "Creative FX",
+   "manufacturer": "Baby Audio",
+   "subcategory": "Lo-fi",
+   "tags": [
+    "lo-fi",
+    "texture"
+   ]
+  },
+  {
+   "patterns": [
+    "thefixers"
+   ],
+   "name": "The Fixers",
+   "kind": "effect",
+   "category": "Creative FX"
+  },
+  {
+   "patterns": [
+    "toneflx"
+   ],
+   "name": "TONEFLX",
+   "kind": "effect",
+   "category": "Creative FX"
+  },
+  {
+   "patterns": [
+    "fruitylimiter"
+   ],
+   "name": "Fruity Limiter",
+   "kind": "effect",
+   "category": "Mastering",
+   "manufacturer": "Image-Line",
+   "subcategory": "Limiter",
+   "tags": [
+    "limiter",
+    "compressor",
+    "gate"
+   ]
+  },
+  {
+   "patterns": [
+    "unil"
+   ],
+   "name": "Uni-L",
+   "kind": "effect",
+   "category": "Mastering",
+   "subcategory": "Limiter",
+   "tags": [
+    "limiter"
+   ]
+  },
+  {
+   "patterns": [
+    "masterplan"
+   ],
+   "name": "Master Plan",
+   "kind": "effect",
+   "category": "Mastering",
+   "subcategory": "Suite",
+   "tags": [
+    "mastering chain"
+   ]
+  },
+  {
+   "patterns": [
+    "ozone"
+   ],
+   "name": "Ozone",
+   "kind": "effect",
+   "category": "Mastering",
+   "manufacturer": "iZotope",
+   "subcategory": "Suite",
+   "tags": [
+    "mastering",
+    "ai assisted"
+   ]
+  },
+  {
+   "patterns": [
+    "smartlimit"
+   ],
+   "name": "smart:limit",
+   "kind": "effect",
+   "category": "Mastering",
+   "manufacturer": "sonible",
+   "subcategory": "Limiter",
+   "tags": [
+    "limiter",
+    "loudness"
+   ]
+  },
+  {
+   "patterns": [
+    "valhallafutureverb",
+    "futureverb"
+   ],
+   "name": "FutureVerb",
+   "kind": "effect",
+   "category": "Reverb",
+   "manufacturer": "Valhalla DSP",
+   "subcategory": "Algorithmic",
+   "tags": [
+    "reverb",
+    "algorithmic"
+   ]
+  },
+  {
+   "patterns": [
+    "valhallavintageverb",
+    "vintageverb"
+   ],
+   "name": "VintageVerb",
+   "kind": "effect",
+   "category": "Reverb",
+   "manufacturer": "Valhalla DSP",
+   "subcategory": "Algorithmic",
+   "tags": [
+    "reverb",
+    "algorithmic",
+    "vintage"
+   ]
+  },
+  {
+   "patterns": [
+    "tubetechclassicchannel"
+   ],
+   "name": "Tube-Tech Classic Channel",
+   "kind": "effect",
+   "category": "Channel Strips",
+   "manufacturer": "Softube",
+   "subcategory": "Channel Strip",
+   "tags": [
+    "eq",
+    "compressor",
+    "tube"
+   ]
+  },
+  {
+   "patterns": [
+    "virtualmixrack",
+    "vmr"
+   ],
+   "name": "Virtual Mix Rack",
+   "kind": "effect",
+   "category": "Channel Strips",
+   "manufacturer": "Slate Digital",
+   "subcategory": "Mix Rack",
+   "tags": [
+    "console",
+    "channel strip",
+    "modular"
+   ]
+  },
+  {
+   "patterns": [
+    "xvox"
+   ],
+   "name": "Xvox Pro",
+   "kind": "effect",
+   "category": "Vocal Processing",
+   "subcategory": "Vocal Chain",
+   "tags": [
+    "vocal"
+   ]
+  },
+  {
+   "patterns": [
+    "proc2",
+    "proc3",
+    "proc"
+   ],
+   "name": "Pro-C",
+   "kind": "effect",
+   "category": "Dynamics",
+   "manufacturer": "FabFilter",
+   "subcategory": "Digital",
+   "tags": [
+    "compressor"
+   ]
+  },
+  {
+   "patterns": [
+    "prol2",
+    "prol"
+   ],
+   "name": "Pro-L",
+   "kind": "effect",
+   "category": "Mastering",
+   "manufacturer": "FabFilter",
+   "subcategory": "Limiter",
+   "tags": [
+    "limiter",
+    "true peak"
+   ]
+  },
+  {
+   "patterns": [
+    "promb"
+   ],
+   "name": "Pro-MB",
+   "kind": "effect",
+   "category": "Dynamics",
+   "manufacturer": "FabFilter",
+   "subcategory": "Multiband",
+   "tags": [
+    "multiband"
+   ]
+  },
+  {
+   "patterns": [
+    "prods"
+   ],
+   "name": "Pro-DS",
+   "kind": "effect",
+   "category": "Dynamics",
+   "manufacturer": "FabFilter",
+   "subcategory": "De-esser",
+   "tags": [
+    "de-esser",
+    "vocal"
+   ]
+  },
+  {
+   "patterns": [
+    "prog"
+   ],
+   "name": "Pro-G",
+   "kind": "effect",
+   "category": "Dynamics",
+   "manufacturer": "FabFilter",
+   "subcategory": "Gate",
+   "tags": [
+    "gate",
+    "expander"
+   ]
+  },
+  {
+   "patterns": [
+    "pror2",
+    "pror"
+   ],
+   "name": "Pro-R",
+   "kind": "effect",
+   "category": "Reverb",
+   "manufacturer": "FabFilter",
+   "subcategory": "Algorithmic",
+   "tags": [
+    "reverb"
+   ]
+  },
+  {
+   "patterns": [
+    "saturn"
+   ],
+   "name": "Saturn",
+   "kind": "effect",
+   "category": "Saturation",
+   "manufacturer": "FabFilter",
+   "subcategory": "Distortion",
+   "tags": [
+    "saturation",
+    "multiband"
+   ]
+  },
+  {
+   "patterns": [
+    "timeless"
+   ],
+   "name": "Timeless",
+   "kind": "effect",
+   "category": "Delay",
+   "manufacturer": "FabFilter",
+   "subcategory": "Tape",
+   "tags": [
+    "delay"
+   ]
+  },
+  {
+   "patterns": [
+    "volcano"
+   ],
+   "name": "Volcano",
+   "kind": "effect",
+   "category": "EQ",
+   "manufacturer": "FabFilter",
+   "subcategory": "Tone Shaping",
+   "tags": [
+    "filter"
+   ]
+  },
+  {
+   "patterns": [
+    "simplon"
+   ],
+   "name": "Simplon",
+   "kind": "effect",
+   "category": "EQ",
+   "manufacturer": "FabFilter",
+   "subcategory": "Tone Shaping",
+   "tags": [
+    "filter"
+   ]
+  },
+  {
+   "patterns": [
+    "twin3",
+    "fabfiltertwin"
+   ],
+   "name": "Twin",
+   "kind": "generator",
+   "category": "Synthesizers",
+   "manufacturer": "FabFilter",
+   "subcategory": "Subtractive",
+   "tags": [
+    "synth"
+   ]
+  },
+  {
+   "patterns": [
+    "1176"
+   ],
+   "name": "1176",
+   "kind": "effect",
+   "category": "Dynamics",
+   "subcategory": "FET",
+   "tags": [
+    "compressor",
+    "fet"
+   ]
+  },
+  {
+   "patterns": [
+    "la2a"
+   ],
+   "name": "LA-2A",
+   "kind": "effect",
+   "category": "Dynamics",
+   "subcategory": "Optical",
+   "tags": [
+    "compressor",
+    "optical"
+   ]
+  },
+  {
+   "patterns": [
+    "la3a"
+   ],
+   "name": "LA-3A",
+   "kind": "effect",
+   "category": "Dynamics",
+   "subcategory": "Optical",
+   "tags": [
+    "compressor",
+    "optical"
+   ]
+  },
+  {
+   "patterns": [
+    "fairchild",
+    "670comp"
+   ],
+   "name": "Fairchild 670",
+   "kind": "effect",
+   "category": "Dynamics",
+   "subcategory": "Vari-Mu",
+   "tags": [
+    "compressor",
+    "vari-mu"
+   ]
+  },
+  {
+   "patterns": [
+    "sslgbus",
+    "sslbus",
+    "gbuscompressor",
+    "buscompressor"
+   ],
+   "name": "SSL G Bus Compressor",
+   "kind": "effect",
+   "category": "Dynamics",
+   "subcategory": "VCA",
+   "tags": [
+    "compressor",
+    "bus",
+    "vca"
+   ]
+  },
+  {
+   "patterns": [
+    "api550",
+    "550a",
+    "550b"
+   ],
+   "name": "API 550",
+   "kind": "effect",
+   "category": "EQ",
+   "subcategory": "Analog",
+   "tags": [
+    "eq",
+    "analog"
+   ]
+  },
+  {
+   "patterns": [
+    "pultec",
+    "eqp1a"
+   ],
+   "name": "Pultec EQP-1A",
+   "kind": "effect",
+   "category": "EQ",
+   "subcategory": "Passive",
+   "tags": [
+    "eq",
+    "passive",
+    "analog"
+   ]
+  },
+  {
+   "patterns": [
+    "neve1073",
+    "1073"
+   ],
+   "name": "Neve 1073",
+   "kind": "effect",
+   "category": "Channel Strips",
+   "subcategory": "Channel Strip",
+   "tags": [
+    "preamp",
+    "eq"
+   ]
+  },
+  {
+   "patterns": [
+    "dbx160"
+   ],
+   "name": "dbx 160",
+   "kind": "effect",
+   "category": "Dynamics",
+   "subcategory": "VCA",
+   "tags": [
+    "compressor",
+    "vca"
+   ]
+  },
+  {
+   "patterns": [
+    "neold",
+    "neold"
+   ],
+   "name": "Neold",
+   "kind": "effect",
+   "category": "Saturation",
+   "manufacturer": "Universal Audio",
+   "subcategory": "Console"
+  },
+  {
+   "patterns": [
+    "cla2a"
+   ],
+   "name": "CLA-2A",
+   "kind": "effect",
+   "category": "Dynamics",
+   "manufacturer": "Waves",
+   "subcategory": "Optical",
+   "tags": [
+    "compressor",
+    "optical"
+   ]
+  },
+  {
+   "patterns": [
+    "cla76"
+   ],
+   "name": "CLA-76",
+   "kind": "effect",
+   "category": "Dynamics",
+   "manufacturer": "Waves",
+   "subcategory": "FET",
+   "tags": [
+    "compressor",
+    "fet"
+   ]
+  },
+  {
+   "patterns": [
+    "clavocals",
+    "clavocals"
+   ],
+   "name": "CLA Vocals",
+   "kind": "effect",
+   "category": "Vocal Processing",
+   "manufacturer": "Waves",
+   "subcategory": "Vocal Chain",
+   "tags": [
+    "vocal"
+   ]
+  },
+  {
+   "patterns": [
+    "renaissance",
+    "rcomp",
+    "rvox",
+    "rbass",
+    "rverb",
+    "req"
+   ],
+   "name": "Renaissance",
+   "kind": "effect",
+   "category": "Dynamics",
+   "manufacturer": "Waves",
+   "subcategory": "Digital"
+  },
+  {
+   "patterns": [
+    "hdelay",
+    "hdelay"
+   ],
+   "name": "H-Delay",
+   "kind": "effect",
+   "category": "Delay",
+   "manufacturer": "Waves",
+   "subcategory": "Digital",
+   "tags": [
+    "delay"
+   ]
+  },
+  {
+   "patterns": [
+    "l1ultramaximizer",
+    "l2ultramaximizer",
+    "l3",
+    "wavesl2"
+   ],
+   "name": "L2 Ultramaximizer",
+   "kind": "effect",
+   "category": "Mastering",
+   "manufacturer": "Waves",
+   "subcategory": "Maximizer",
+   "tags": [
+    "limiter"
+   ]
+  },
+  {
+   "patterns": [
+    "vocalrider"
+   ],
+   "name": "Vocal Rider",
+   "kind": "effect",
+   "category": "Vocal Processing",
+   "manufacturer": "Waves",
+   "subcategory": "Vocal Rider",
+   "tags": [
+    "vocal"
+   ]
+  },
+  {
+   "patterns": [
+    "s1imager",
+    "s1stereoimager"
+   ],
+   "name": "S1 Stereo Imager",
+   "kind": "effect",
+   "category": "Stereo Imaging",
+   "manufacturer": "Waves",
+   "subcategory": "Widener",
+   "tags": [
+    "stereo"
+   ]
+  },
+  {
+   "patterns": [
+    "abbeyroadchambers"
+   ],
+   "name": "Abbey Road Chambers",
+   "kind": "effect",
+   "category": "Reverb",
+   "manufacturer": "Waves",
+   "subcategory": "Chamber",
+   "tags": [
+    "reverb"
+   ]
+  },
+  {
+   "patterns": [
+    "decapitator"
+   ],
+   "name": "Decapitator",
+   "kind": "effect",
+   "category": "Saturation",
+   "manufacturer": "Soundtoys",
+   "subcategory": "Distortion",
+   "tags": [
+    "saturation",
+    "analog"
+   ]
+  },
+  {
+   "patterns": [
+    "echoboy"
+   ],
+   "name": "EchoBoy",
+   "kind": "effect",
+   "category": "Delay",
+   "manufacturer": "Soundtoys",
+   "subcategory": "Tape",
+   "tags": [
+    "delay",
+    "tape",
+    "analog"
+   ]
+  },
+  {
+   "patterns": [
+    "littleplate"
+   ],
+   "name": "Little Plate",
+   "kind": "effect",
+   "category": "Reverb",
+   "manufacturer": "Soundtoys",
+   "subcategory": "Plate",
+   "tags": [
+    "reverb",
+    "plate"
+   ]
+  },
+  {
+   "patterns": [
+    "radiator"
+   ],
+   "name": "Radiator",
+   "kind": "effect",
+   "category": "Saturation",
+   "manufacturer": "Soundtoys",
+   "subcategory": "Tube",
+   "tags": [
+    "saturation",
+    "tube"
+   ]
+  },
+  {
+   "patterns": [
+    "devilloc"
+   ],
+   "name": "Devil-Loc",
+   "kind": "effect",
+   "category": "Saturation",
+   "manufacturer": "Soundtoys",
+   "subcategory": "Distortion",
+   "tags": [
+    "crush",
+    "compressor"
+   ]
+  },
+  {
+   "patterns": [
+    "microshift"
+   ],
+   "name": "MicroShift",
+   "kind": "effect",
+   "category": "Stereo Imaging",
+   "manufacturer": "Soundtoys",
+   "subcategory": "Widener",
+   "tags": [
+    "doubler",
+    "stereo"
+   ]
+  },
+  {
+   "patterns": [
+    "primaltap"
+   ],
+   "name": "PrimalTap",
+   "kind": "effect",
+   "category": "Delay",
+   "manufacturer": "Soundtoys",
+   "subcategory": "Digital",
+   "tags": [
+    "delay"
+   ]
+  },
+  {
+   "patterns": [
+    "crystallizer"
+   ],
+   "name": "Crystallizer",
+   "kind": "effect",
+   "category": "Creative FX",
+   "manufacturer": "Soundtoys",
+   "subcategory": "Granular",
+   "tags": [
+    "pitch",
+    "delay"
+   ]
+  },
+  {
+   "patterns": [
+    "effectrack"
+   ],
+   "name": "Effect Rack",
+   "kind": "effect",
+   "category": "Creative FX",
+   "manufacturer": "Soundtoys",
+   "subcategory": "Multi-effect"
+  },
+  {
+   "patterns": [
+    "supermassive"
+   ],
+   "name": "Supermassive",
+   "kind": "effect",
+   "category": "Reverb",
+   "manufacturer": "Valhalla DSP",
+   "subcategory": "Algorithmic",
+   "tags": [
+    "reverb",
+    "delay",
+    "free"
+   ]
+  },
+  {
+   "patterns": [
+    "valhallaroom"
+   ],
+   "name": "ValhallaRoom",
+   "kind": "effect",
+   "category": "Reverb",
+   "manufacturer": "Valhalla DSP",
+   "subcategory": "Room",
+   "tags": [
+    "reverb"
+   ]
+  },
+  {
+   "patterns": [
+    "valhallaplate"
+   ],
+   "name": "ValhallaPlate",
+   "kind": "effect",
+   "category": "Reverb",
+   "manufacturer": "Valhalla DSP",
+   "subcategory": "Plate",
+   "tags": [
+    "reverb",
+    "plate"
+   ]
+  },
+  {
+   "patterns": [
+    "valhallashimmer"
+   ],
+   "name": "ValhallaShimmer",
+   "kind": "effect",
+   "category": "Reverb",
+   "manufacturer": "Valhalla DSP",
+   "subcategory": "Shimmer",
+   "tags": [
+    "reverb",
+    "shimmer"
+   ]
+  },
+  {
+   "patterns": [
+    "valhalladelay"
+   ],
+   "name": "ValhallaDelay",
+   "kind": "effect",
+   "category": "Delay",
+   "manufacturer": "Valhalla DSP",
+   "subcategory": "Tape",
+   "tags": [
+    "delay"
+   ]
+  },
+  {
+   "patterns": [
+    "valhallaubermod"
+   ],
+   "name": "ValhallaUberMod",
+   "kind": "effect",
+   "category": "Modulation",
+   "manufacturer": "Valhalla DSP",
+   "subcategory": "Chorus",
+   "tags": [
+    "modulation"
+   ]
+  },
+  {
+   "patterns": [
+    "valhallaspacemodulator"
+   ],
+   "name": "Valhalla Space Modulator",
+   "kind": "effect",
+   "category": "Modulation",
+   "manufacturer": "Valhalla DSP",
+   "subcategory": "Flanger",
+   "tags": [
+    "flanger"
+   ]
+  },
+  {
+   "patterns": [
+    "valhallafreqecho"
+   ],
+   "name": "ValhallaFreqEcho",
+   "kind": "effect",
+   "category": "Delay",
+   "manufacturer": "Valhalla DSP",
+   "subcategory": "Analog",
+   "tags": [
+    "delay",
+    "free"
+   ]
+  },
+  {
+   "patterns": [
+    "izotoperx",
+    "rx10",
+    "rx11",
+    "rx12",
+    "rxdeclick",
+    "rxdenoise",
+    "rxvoicedenoise",
+    "rxspectral",
+    "rxdialogue",
+    "rxmouthde",
+    "rxdeclip",
+    "rxdereverb",
+    "rxbreathcontrol",
+    "rxguitar",
+    "rxmusicrebalance"
+   ],
+   "name": "RX",
+   "kind": "effect",
+   "category": "Restoration",
+   "manufacturer": "iZotope",
+   "subcategory": "Audio Repair",
+   "tags": [
+    "repair",
+    "denoise"
+   ]
+  },
+  {
+   "patterns": [
+    "neutron"
+   ],
+   "name": "Neutron",
+   "kind": "effect",
+   "category": "Channel Strips",
+   "manufacturer": "iZotope",
+   "subcategory": "Mix Rack",
+   "tags": [
+    "mixing",
+    "ai assisted"
+   ]
+  },
+  {
+   "patterns": [
+    "nectar"
+   ],
+   "name": "Nectar",
+   "kind": "effect",
+   "category": "Vocal Processing",
+   "manufacturer": "iZotope",
+   "subcategory": "Vocal Chain",
+   "tags": [
+    "vocal",
+    "ai assisted"
+   ]
+  },
+  {
+   "patterns": [
+    "vinyl"
+   ],
+   "name": "Vinyl",
+   "kind": "effect",
+   "category": "Creative FX",
+   "manufacturer": "iZotope",
+   "subcategory": "Lo-fi",
+   "tags": [
+    "lo-fi",
+    "vinyl",
+    "free"
+   ]
+  },
+  {
+   "patterns": [
+    "trash"
+   ],
+   "name": "Trash",
+   "kind": "effect",
+   "category": "Saturation",
+   "manufacturer": "iZotope",
+   "subcategory": "Distortion",
+   "tags": [
+    "distortion"
+   ]
+  },
+  {
+   "patterns": [
+    "insight"
+   ],
+   "name": "Insight",
+   "kind": "effect",
+   "category": "Metering",
+   "manufacturer": "iZotope",
+   "subcategory": "Loudness",
+   "tags": [
+    "metering"
+   ]
+  },
+  {
+   "patterns": [
+    "tonalbalancecontrol"
+   ],
+   "name": "Tonal Balance Control",
+   "kind": "effect",
+   "category": "Metering",
+   "manufacturer": "iZotope",
+   "subcategory": "Reference",
+   "tags": [
+    "reference"
+   ]
+  },
+  {
+   "patterns": [
+    "serum"
+   ],
+   "name": "Serum",
+   "kind": "generator",
+   "category": "Synthesizers",
+   "manufacturer": "Xfer Records",
+   "subcategory": "Wavetable",
+   "tags": [
+    "wavetable"
+   ]
+  },
+  {
+   "patterns": [
+    "ott"
+   ],
+   "name": "OTT",
+   "kind": "effect",
+   "category": "Dynamics",
+   "manufacturer": "Xfer Records",
+   "subcategory": "Multiband",
+   "tags": [
+    "multiband",
+    "upward compression",
+    "free"
+   ]
+  },
+  {
+   "patterns": [
+    "lfotool"
+   ],
+   "name": "LFO Tool",
+   "kind": "effect",
+   "category": "Modulation",
+   "manufacturer": "Xfer Records",
+   "subcategory": "Tremolo",
+   "tags": [
+    "sidechain",
+    "volume shaping"
+   ]
+  },
+  {
+   "patterns": [
+    "cthulhu"
+   ],
+   "name": "Cthulhu",
+   "kind": "effect",
+   "category": "Utility",
+   "manufacturer": "Xfer Records",
+   "subcategory": "MIDI",
+   "tags": [
+    "chords",
+    "arpeggiator"
+   ]
+  },
+  {
+   "patterns": [
+    "kontakt"
+   ],
+   "name": "Kontakt",
+   "kind": "generator",
+   "category": "Samplers",
+   "manufacturer": "Native Instruments",
+   "subcategory": "Instrument Host",
+   "tags": [
+    "sampler"
+   ]
+  },
+  {
+   "patterns": [
+    "kompletekontrol",
+    "kompletekontrol"
+   ],
+   "name": "Komplete Kontrol",
+   "kind": "generator",
+   "category": "Samplers",
+   "manufacturer": "Native Instruments",
+   "subcategory": "Instrument Host",
+   "tags": [
+    "host",
+    "nks"
+   ]
+  },
+  {
+   "patterns": [
+    "massivex"
+   ],
+   "name": "Massive X",
+   "kind": "generator",
+   "category": "Synthesizers",
+   "manufacturer": "Native Instruments",
+   "subcategory": "Wavetable",
+   "tags": [
+    "wavetable"
+   ]
+  },
+  {
+   "patterns": [
+    "massive"
+   ],
+   "name": "Massive",
+   "kind": "generator",
+   "category": "Synthesizers",
+   "manufacturer": "Native Instruments",
+   "subcategory": "Wavetable",
+   "tags": [
+    "wavetable"
+   ]
+  },
+  {
+   "patterns": [
+    "fm8"
+   ],
+   "name": "FM8",
+   "kind": "generator",
+   "category": "Synthesizers",
+   "manufacturer": "Native Instruments",
+   "subcategory": "FM",
+   "tags": [
+    "fm"
+   ]
+  },
+  {
+   "patterns": [
+    "reaktor"
+   ],
+   "name": "Reaktor",
+   "kind": "generator",
+   "category": "Modular",
+   "manufacturer": "Native Instruments",
+   "subcategory": "Modular",
+   "tags": [
+    "modular"
+   ]
+  },
+  {
+   "patterns": [
+    "battery"
+   ],
+   "name": "Battery",
+   "kind": "generator",
+   "category": "Drums and Percussion",
+   "manufacturer": "Native Instruments",
+   "subcategory": "Drum Machine",
+   "tags": [
+    "drums",
+    "sampler"
+   ]
+  },
+  {
+   "patterns": [
+    "guitarrig"
+   ],
+   "name": "Guitar Rig",
+   "kind": "effect",
+   "category": "Creative FX",
+   "manufacturer": "Native Instruments",
+   "subcategory": "Multi-effect",
+   "tags": [
+    "guitar",
+    "amp"
+   ]
+  },
+  {
+   "patterns": [
+    "raum"
+   ],
+   "name": "Raum",
+   "kind": "effect",
+   "category": "Reverb",
+   "manufacturer": "Native Instruments",
+   "subcategory": "Algorithmic",
+   "tags": [
+    "reverb",
+    "free"
+   ]
+  },
+  {
+   "patterns": [
+    "replikaxt",
+    "replika"
+   ],
+   "name": "Replika",
+   "kind": "effect",
+   "category": "Delay",
+   "manufacturer": "Native Instruments",
+   "subcategory": "Digital",
+   "tags": [
+    "delay"
+   ]
+  },
+  {
+   "patterns": [
+    "supercharger"
+   ],
+   "name": "Supercharger",
+   "kind": "effect",
+   "category": "Dynamics",
+   "manufacturer": "Native Instruments",
+   "subcategory": "Vari-Mu",
+   "tags": [
+    "compressor",
+    "tube"
+   ]
+  },
+  {
+   "patterns": [
+    "omnisphere"
+   ],
+   "name": "Omnisphere",
+   "kind": "generator",
+   "category": "Synthesizers",
+   "manufacturer": "Spectrasonics",
+   "subcategory": "Hybrid",
+   "tags": [
+    "hybrid"
+   ]
+  },
+  {
+   "patterns": [
+    "keyscape"
+   ],
+   "name": "Keyscape",
+   "kind": "generator",
+   "category": "Keys and Pianos",
+   "manufacturer": "Spectrasonics",
+   "subcategory": "Sampled Keys",
+   "tags": [
+    "keys",
+    "piano"
+   ]
+  },
+  {
+   "patterns": [
+    "trilian"
+   ],
+   "name": "Trilian",
+   "kind": "generator",
+   "category": "Bass",
+   "manufacturer": "Spectrasonics",
+   "subcategory": "Electric Bass",
+   "tags": [
+    "bass"
+   ]
+  },
+  {
+   "patterns": [
+    "stylusrmx"
+   ],
+   "name": "Stylus RMX",
+   "kind": "generator",
+   "category": "Drums and Percussion",
+   "manufacturer": "Spectrasonics",
+   "subcategory": "Drum Machine",
+   "tags": [
+    "drums",
+    "loops"
+   ]
+  },
+  {
+   "patterns": [
+    "sylenth"
+   ],
+   "name": "Sylenth1",
+   "kind": "generator",
+   "category": "Synthesizers",
+   "manufacturer": "LennarDigital",
+   "subcategory": "Subtractive",
+   "tags": [
+    "subtractive"
+   ]
+  },
+  {
+   "patterns": [
+    "spire"
+   ],
+   "name": "Spire",
+   "kind": "generator",
+   "category": "Synthesizers",
+   "manufacturer": "Reveal Sound",
+   "subcategory": "Subtractive",
+   "tags": [
+    "subtractive"
+   ]
+  },
+  {
+   "patterns": [
+    "vital"
+   ],
+   "name": "Vital",
+   "kind": "generator",
+   "category": "Synthesizers",
+   "manufacturer": "Vital Audio",
+   "subcategory": "Wavetable",
+   "tags": [
+    "wavetable",
+    "free"
+   ]
+  },
+  {
+   "patterns": [
+    "diva"
+   ],
+   "name": "Diva",
+   "kind": "generator",
+   "category": "Synthesizers",
+   "manufacturer": "u-he",
+   "subcategory": "Analog Emulation",
+   "tags": [
+    "analog"
+   ]
+  },
+  {
+   "patterns": [
+    "zebra"
+   ],
+   "name": "Zebra",
+   "kind": "generator",
+   "category": "Synthesizers",
+   "manufacturer": "u-he",
+   "subcategory": "Hybrid",
+   "tags": [
+    "modular"
+   ]
+  },
+  {
+   "patterns": [
+    "repro"
+   ],
+   "name": "Repro",
+   "kind": "generator",
+   "category": "Synthesizers",
+   "manufacturer": "u-he",
+   "subcategory": "Analog Emulation",
+   "tags": [
+    "analog"
+   ]
+  },
+  {
+   "patterns": [
+    "hive"
+   ],
+   "name": "Hive",
+   "kind": "generator",
+   "category": "Synthesizers",
+   "manufacturer": "u-he",
+   "subcategory": "Subtractive",
+   "tags": [
+    "subtractive"
+   ]
+  },
+  {
+   "patterns": [
+    "pigments"
+   ],
+   "name": "Pigments",
+   "kind": "generator",
+   "category": "Synthesizers",
+   "manufacturer": "Arturia",
+   "subcategory": "Hybrid",
+   "tags": [
+    "wavetable",
+    "granular"
+   ]
+  },
+  {
+   "patterns": [
+    "analoglab"
+   ],
+   "name": "Analog Lab",
+   "kind": "generator",
+   "category": "Romplers",
+   "manufacturer": "Arturia",
+   "subcategory": "Workstation",
+   "tags": [
+    "presets"
+   ]
+  },
+  {
+   "patterns": [
+    "minimoogv",
+    "minim"
+   ],
+   "name": "Mini V",
+   "kind": "generator",
+   "category": "Synthesizers",
+   "manufacturer": "Arturia",
+   "subcategory": "Analog Emulation",
+   "tags": [
+    "analog"
+   ]
+  },
+  {
+   "patterns": [
+    "phaseplant"
+   ],
+   "name": "Phase Plant",
+   "kind": "generator",
+   "category": "Synthesizers",
+   "manufacturer": "Kilohearts",
+   "subcategory": "Hybrid",
+   "tags": [
+    "modular"
+   ]
+  },
+  {
+   "patterns": [
+    "kickstart"
+   ],
+   "name": "Kickstart",
+   "kind": "effect",
+   "category": "Dynamics",
+   "subcategory": "Compressor",
+   "tags": [
+    "sidechain"
+   ]
+  },
+  {
+   "patterns": [
+    "autotune"
+   ],
+   "name": "Auto-Tune",
+   "kind": "effect",
+   "category": "Pitch Correction",
+   "manufacturer": "Antares",
+   "subcategory": "Automatic",
+   "tags": [
+    "vocal",
+    "tuning"
+   ]
+  },
+  {
+   "patterns": [
+    "melodyne"
+   ],
+   "name": "Melodyne",
+   "kind": "effect",
+   "category": "Pitch Correction",
+   "manufacturer": "Celemony",
+   "subcategory": "Graphical",
+   "tags": [
+    "vocal",
+    "tuning"
+   ]
+  },
+  {
+   "patterns": [
+    "newtone"
+   ],
+   "name": "NewTone",
+   "kind": "effect",
+   "category": "Pitch Correction",
+   "manufacturer": "Image-Line",
+   "subcategory": "Graphical",
+   "tags": [
+    "vocal",
+    "tuning"
+   ]
+  },
+  {
+   "patterns": [
+    "pitcher"
+   ],
+   "name": "Pitcher",
+   "kind": "effect",
+   "category": "Pitch Correction",
+   "manufacturer": "Image-Line",
+   "subcategory": "Automatic",
+   "tags": [
+    "vocal",
+    "tuning"
+   ]
+  },
+  {
+   "patterns": [
+    "h910",
+    "h3000",
+    "blackhole",
+    "eventidesh",
+    "micropitch",
+    "ultratap",
+    "instantphaser",
+    "eventide"
+   ],
+   "name": "Eventide",
+   "kind": "effect",
+   "category": "Creative FX",
+   "manufacturer": "Eventide",
+   "subcategory": "Multi-effect"
+  },
+  {
+   "patterns": [
+    "talchorus",
+    "talchorus",
+    "choruslx"
+   ],
+   "name": "TAL-Chorus-LX",
+   "kind": "effect",
+   "category": "Modulation",
+   "manufacturer": "TAL Software",
+   "subcategory": "Chorus",
+   "tags": [
+    "chorus",
+    "free"
+   ]
+  },
+  {
+   "patterns": [
+    "soothe"
+   ],
+   "name": "soothe",
+   "kind": "effect",
+   "category": "Dynamics",
+   "manufacturer": "oeksound",
+   "subcategory": "Multiband",
+   "tags": [
+    "resonance",
+    "de-esser"
+   ]
+  },
+  {
+   "patterns": [
+    "gullfoss"
+   ],
+   "name": "Gullfoss",
+   "kind": "effect",
+   "category": "EQ",
+   "manufacturer": "Soundtheory",
+   "subcategory": "Dynamic",
+   "tags": [
+    "eq",
+    "ai assisted"
+   ]
+  },
+  {
+   "patterns": [
+    "trackspacer"
+   ],
+   "name": "Trackspacer",
+   "kind": "effect",
+   "category": "EQ",
+   "manufacturer": "Wavesfactory",
+   "subcategory": "Dynamic",
+   "tags": [
+    "sidechain",
+    "eq"
+   ]
+  },
+  {
+   "patterns": [
+    "portal"
+   ],
+   "name": "Portal",
+   "kind": "effect",
+   "category": "Creative FX",
+   "manufacturer": "Output",
+   "subcategory": "Granular",
+   "tags": [
+    "granular"
+   ]
+  },
+  {
+   "patterns": [
+    "movement"
+   ],
+   "name": "Movement",
+   "kind": "effect",
+   "category": "Creative FX",
+   "manufacturer": "Output",
+   "subcategory": "Multi-effect",
+   "tags": [
+    "rhythmic"
+   ]
+  },
+  {
+   "patterns": [
+    "arcade"
+   ],
+   "name": "Arcade",
+   "kind": "generator",
+   "category": "Samplers",
+   "manufacturer": "Output",
+   "subcategory": "Slicer",
+   "tags": [
+    "loops"
+   ]
+  },
+  {
+   "patterns": [
+    "shaperbox"
+   ],
+   "name": "ShaperBox",
+   "kind": "effect",
+   "category": "Creative FX",
+   "manufacturer": "Cableguys",
+   "subcategory": "Multi-effect",
+   "tags": [
+    "volume shaping",
+    "sidechain"
+   ]
+  },
+  {
+   "patterns": [
+    "halftime"
+   ],
+   "name": "HalfTime",
+   "kind": "effect",
+   "category": "Creative FX",
+   "manufacturer": "Cableguys",
+   "subcategory": "Texture",
+   "tags": [
+    "half time"
+   ]
+  },
+  {
+   "patterns": [
+    "bxdigital",
+    "bxconsole",
+    "bxmasterdesk"
+   ],
+   "name": "bx_ series",
+   "kind": "effect",
+   "category": "Channel Strips",
+   "manufacturer": "Plugin Alliance",
+   "subcategory": "Console"
+  },
+  {
+   "patterns": [
+    "spankbass",
+    "spanbass"
+   ],
+   "name": "SPAN",
+   "kind": "effect",
+   "category": "Metering",
+   "manufacturer": "Voxengo",
+   "subcategory": "Spectrum",
+   "tags": [
+    "analyzer",
+    "free"
+   ]
+  },
+  {
+   "patterns": [
+    "voxengospan"
+   ],
+   "name": "SPAN",
+   "kind": "effect",
+   "category": "Metering",
+   "manufacturer": "Voxengo",
+   "subcategory": "Spectrum",
+   "tags": [
+    "analyzer",
+    "free"
+   ]
+  },
+  {
+   "patterns": [
+    "youlean"
+   ],
+   "name": "Youlean Loudness Meter",
+   "kind": "effect",
+   "category": "Metering",
+   "manufacturer": "Youlean",
+   "subcategory": "Loudness",
+   "tags": [
+    "loudness",
+    "lufs"
+   ]
+  },
+  {
+   "patterns": [
+    "levels"
+   ],
+   "name": "LEVELS",
+   "kind": "effect",
+   "category": "Metering",
+   "manufacturer": "Mastering The Mix",
+   "subcategory": "Loudness",
+   "tags": [
+    "metering"
+   ]
+  },
+  {
+   "patterns": [
+    "reference"
+   ],
+   "name": "REFERENCE",
+   "kind": "effect",
+   "category": "Metering",
+   "manufacturer": "Mastering The Mix",
+   "subcategory": "Reference",
+   "tags": [
+    "reference"
+   ]
+  },
+  {
+   "patterns": [
+    "dimensiond",
+    "dimensiond"
+   ],
+   "name": "Dimension D",
+   "kind": "effect",
+   "category": "Modulation",
+   "subcategory": "Chorus",
+   "tags": [
+    "chorus"
+   ]
+  },
+  {
+   "patterns": [
+    "junochorus",
+    "junochorus"
+   ],
+   "name": "Juno Chorus",
+   "kind": "effect",
+   "category": "Modulation",
+   "subcategory": "Chorus",
+   "tags": [
+    "chorus"
+   ]
+  },
+  {
+   "patterns": [
+    "babyaudiocrystalline",
+    "crystalline"
+   ],
+   "name": "Crystalline",
+   "kind": "effect",
+   "category": "Reverb",
+   "manufacturer": "Baby Audio",
+   "subcategory": "Algorithmic",
+   "tags": [
+    "reverb"
+   ]
+  },
+  {
+   "patterns": [
+    "spacedout",
+    "spacedout"
+   ],
+   "name": "Spaced Out",
+   "kind": "effect",
+   "category": "Creative FX",
+   "manufacturer": "Baby Audio",
+   "subcategory": "Multi-effect",
+   "tags": [
+    "delay",
+    "reverb"
+   ]
+  },
+  {
+   "patterns": [
+    "babyaudiotaip",
+    "taip"
+   ],
+   "name": "TAIP",
+   "kind": "effect",
+   "category": "Saturation",
+   "manufacturer": "Baby Audio",
+   "subcategory": "Tape",
+   "tags": [
+    "tape"
+   ]
+  },
+  {
+   "patterns": [
+    "smoothoperator"
+   ],
+   "name": "Smooth Operator",
+   "kind": "effect",
+   "category": "Dynamics",
+   "manufacturer": "Baby Audio",
+   "subcategory": "Multiband",
+   "tags": [
+    "resonance"
+   ]
+  },
+  {
+   "patterns": [
+    "iheartny",
+    "iheartnewyork"
+   ],
+   "name": "I Heart NY",
+   "kind": "effect",
+   "category": "Dynamics",
+   "manufacturer": "Baby Audio",
+   "subcategory": "Compressor",
+   "tags": [
+    "parallel compression"
+   ]
+  },
+  {
+   "patterns": [
+    "parallelaggressor"
+   ],
+   "name": "Parallel Aggressor",
+   "kind": "effect",
+   "category": "Dynamics",
+   "manufacturer": "Baby Audio",
+   "subcategory": "Compressor",
+   "tags": [
+    "parallel"
+   ]
+  },
+  {
+   "patterns": [
+    "transit"
+   ],
+   "name": "Transit",
+   "kind": "effect",
+   "category": "Creative FX",
+   "manufacturer": "Baby Audio",
+   "subcategory": "Multi-effect",
+   "tags": [
+    "transitions"
+   ]
+  },
+  {
+   "patterns": [
+    "fruityparametriceq2",
+    "parametriceq2"
+   ],
+   "name": "Fruity Parametric EQ 2",
+   "kind": "effect",
+   "category": "EQ",
+   "manufacturer": "Image-Line",
+   "subcategory": "Parametric",
+   "tags": [
+    "eq"
+   ]
+  },
+  {
+   "patterns": [
+    "fruityparametriceq"
+   ],
+   "name": "Fruity Parametric EQ",
+   "kind": "effect",
+   "category": "EQ",
+   "manufacturer": "Image-Line",
+   "subcategory": "Parametric",
+   "tags": [
+    "eq"
+   ]
+  },
+  {
+   "patterns": [
+    "fruity7bandeq"
+   ],
+   "name": "Fruity 7 Band EQ",
+   "kind": "effect",
+   "category": "EQ",
+   "manufacturer": "Image-Line",
+   "subcategory": "Graphic",
+   "tags": [
+    "eq"
+   ]
+  },
+  {
+   "patterns": [
+    "fruitycompressor"
+   ],
+   "name": "Fruity Compressor",
+   "kind": "effect",
+   "category": "Dynamics",
+   "manufacturer": "Image-Line",
+   "subcategory": "Digital",
+   "tags": [
+    "compressor"
+   ]
+  },
+  {
+   "patterns": [
+    "fruitymultibandcompressor"
+   ],
+   "name": "Fruity Multiband Compressor",
+   "kind": "effect",
+   "category": "Dynamics",
+   "manufacturer": "Image-Line",
+   "subcategory": "Multiband",
+   "tags": [
+    "multiband"
+   ]
+  },
+  {
+   "patterns": [
+    "maximus"
+   ],
+   "name": "Maximus",
+   "kind": "effect",
+   "category": "Mastering",
+   "manufacturer": "Image-Line",
+   "subcategory": "Maximizer",
+   "tags": [
+    "multiband",
+    "limiter"
+   ]
+  },
+  {
+   "patterns": [
+    "soundgoodizer"
+   ],
+   "name": "Soundgoodizer",
+   "kind": "effect",
+   "category": "Mastering",
+   "manufacturer": "Image-Line",
+   "subcategory": "Maximizer",
+   "tags": [
+    "loudness"
+   ]
+  },
+  {
+   "patterns": [
+    "fruityreeverb2",
+    "fruityreverb2"
+   ],
+   "name": "Fruity Reeverb 2",
+   "kind": "effect",
+   "category": "Reverb",
+   "manufacturer": "Image-Line",
+   "subcategory": "Algorithmic",
+   "tags": [
+    "reverb"
+   ]
+  },
+  {
+   "patterns": [
+    "fruityconvolver",
+    "convolver"
+   ],
+   "name": "Fruity Convolver",
+   "kind": "effect",
+   "category": "Reverb",
+   "manufacturer": "Image-Line",
+   "subcategory": "Convolution",
+   "tags": [
+    "reverb"
+   ]
+  },
+  {
+   "patterns": [
+    "fruitydelay3"
+   ],
+   "name": "Fruity Delay 3",
+   "kind": "effect",
+   "category": "Delay",
+   "manufacturer": "Image-Line",
+   "subcategory": "Digital",
+   "tags": [
+    "delay"
+   ]
+  },
+  {
+   "patterns": [
+    "fruitydelay2",
+    "fruitydelaybank"
+   ],
+   "name": "Fruity Delay",
+   "kind": "effect",
+   "category": "Delay",
+   "manufacturer": "Image-Line",
+   "subcategory": "Digital",
+   "tags": [
+    "delay"
+   ]
+  },
+  {
+   "patterns": [
+    "fruityfastdist"
+   ],
+   "name": "Fruity Fast Dist",
+   "kind": "effect",
+   "category": "Saturation",
+   "manufacturer": "Image-Line",
+   "subcategory": "Distortion",
+   "tags": [
+    "distortion"
+   ]
+  },
+  {
+   "patterns": [
+    "fruityblood",
+    "bloodoverdrive"
+   ],
+   "name": "Fruity Blood Overdrive",
+   "kind": "effect",
+   "category": "Saturation",
+   "manufacturer": "Image-Line",
+   "subcategory": "Distortion",
+   "tags": [
+    "distortion"
+   ]
+  },
+  {
+   "patterns": [
+    "fruitysquashit",
+    "fruitysoftclipper"
+   ],
+   "name": "Fruity Soft Clipper",
+   "kind": "effect",
+   "category": "Saturation",
+   "manufacturer": "Image-Line",
+   "subcategory": "Clipping",
+   "tags": [
+    "clipper"
+   ]
+  },
+  {
+   "patterns": [
+    "fruitychorus"
+   ],
+   "name": "Fruity Chorus",
+   "kind": "effect",
+   "category": "Modulation",
+   "manufacturer": "Image-Line",
+   "subcategory": "Chorus",
+   "tags": [
+    "chorus"
+   ]
+  },
+  {
+   "patterns": [
+    "fruityflanger",
+    "fruityflangus"
+   ],
+   "name": "Fruity Flanger",
+   "kind": "effect",
+   "category": "Modulation",
+   "manufacturer": "Image-Line",
+   "subcategory": "Flanger",
+   "tags": [
+    "flanger"
+   ]
+  },
+  {
+   "patterns": [
+    "fruityphaser"
+   ],
+   "name": "Fruity Phaser",
+   "kind": "effect",
+   "category": "Modulation",
+   "manufacturer": "Image-Line",
+   "subcategory": "Phaser",
+   "tags": [
+    "phaser"
+   ]
+  },
+  {
+   "patterns": [
+    "fruitystereoshaper",
+    "fruitystereoenhancer"
+   ],
+   "name": "Fruity Stereo Shaper",
+   "kind": "effect",
+   "category": "Stereo Imaging",
+   "manufacturer": "Image-Line",
+   "subcategory": "Mid-Side",
+   "tags": [
+    "stereo"
+   ]
+  },
+  {
+   "patterns": [
+    "fruitybalance",
+    "fruityfreegain"
+   ],
+   "name": "Fruity Balance",
+   "kind": "effect",
+   "category": "Utility",
+   "manufacturer": "Image-Line",
+   "subcategory": "Gain",
+   "tags": [
+    "gain"
+   ]
+  },
+  {
+   "patterns": [
+    "fruitypeakcontroller",
+    "fruityformulacontroller",
+    "fruityxycontroller"
+   ],
+   "name": "Fruity Controller",
+   "kind": "effect",
+   "category": "Utility",
+   "manufacturer": "Image-Line",
+   "subcategory": "Tool",
+   "tags": [
+    "automation"
+   ]
+  },
+  {
+   "patterns": [
+    "wavecandy"
+   ],
+   "name": "Wave Candy",
+   "kind": "effect",
+   "category": "Metering",
+   "manufacturer": "Image-Line",
+   "subcategory": "Spectrum",
+   "tags": [
+    "analyzer"
+   ]
+  },
+  {
+   "patterns": [
+    "patcher"
+   ],
+   "name": "Patcher",
+   "kind": "effect",
+   "category": "Utility",
+   "manufacturer": "Image-Line",
+   "subcategory": "Routing",
+   "tags": [
+    "host"
+   ]
+  },
+  {
+   "patterns": [
+    "grossbeat",
+    "grossbeat"
+   ],
+   "name": "Gross Beat",
+   "kind": "effect",
+   "category": "Creative FX",
+   "manufacturer": "Image-Line",
+   "subcategory": "Glitch",
+   "tags": [
+    "time",
+    "volume"
+   ]
+  },
+  {
+   "patterns": [
+    "vocodex"
+   ],
+   "name": "Vocodex",
+   "kind": "effect",
+   "category": "Creative FX",
+   "manufacturer": "Image-Line",
+   "subcategory": "Multi-effect",
+   "tags": [
+    "vocoder"
+   ]
+  },
+  {
+   "patterns": [
+    "fruitylimiter"
+   ],
+   "name": "Fruity Limiter",
+   "kind": "effect",
+   "category": "Mastering",
+   "manufacturer": "Image-Line",
+   "subcategory": "Limiter",
+   "tags": [
+    "limiter"
+   ]
+  },
+  {
+   "patterns": [
+    "sytrus"
+   ],
+   "name": "Sytrus",
+   "kind": "generator",
+   "category": "Synthesizers",
+   "manufacturer": "Image-Line",
+   "subcategory": "FM",
+   "tags": [
+    "fm"
+   ]
+  },
+  {
+   "patterns": [
+    "harmor"
+   ],
+   "name": "Harmor",
+   "kind": "generator",
+   "category": "Synthesizers",
+   "manufacturer": "Image-Line",
+   "subcategory": "Additive",
+   "tags": [
+    "additive"
+   ]
+  },
+  {
+   "patterns": [
+    "harmless"
+   ],
+   "name": "Harmless",
+   "kind": "generator",
+   "category": "Synthesizers",
+   "manufacturer": "Image-Line",
+   "subcategory": "Additive",
+   "tags": [
+    "additive"
+   ]
+  },
+  {
+   "patterns": [
+    "flex"
+   ],
+   "name": "FLEX",
+   "kind": "generator",
+   "category": "Romplers",
+   "manufacturer": "Image-Line",
+   "subcategory": "Rompler",
+   "tags": [
+    "presets"
+   ]
+  },
+  {
+   "patterns": [
+    "3xosc"
+   ],
+   "name": "3x Osc",
+   "kind": "generator",
+   "category": "Synthesizers",
+   "manufacturer": "Image-Line",
+   "subcategory": "Subtractive",
+   "tags": [
+    "subtractive"
+   ]
+  },
+  {
+   "patterns": [
+    "gms",
+    "groovemachinesynth"
+   ],
+   "name": "GMS",
+   "kind": "generator",
+   "category": "Synthesizers",
+   "manufacturer": "Image-Line",
+   "subcategory": "Subtractive"
+  },
+  {
+   "patterns": [
+    "fpc"
+   ],
+   "name": "FPC",
+   "kind": "generator",
+   "category": "Drums and Percussion",
+   "manufacturer": "Image-Line",
+   "subcategory": "Drum Machine",
+   "tags": [
+    "drums"
+   ]
+  },
+  {
+   "patterns": [
+    "slicex"
+   ],
+   "name": "Slicex",
+   "kind": "generator",
+   "category": "Samplers",
+   "manufacturer": "Image-Line",
+   "subcategory": "Slicer",
+   "tags": [
+    "slicer"
+   ]
+  },
+  {
+   "patterns": [
+    "directwave"
+   ],
+   "name": "DirectWave",
+   "kind": "generator",
+   "category": "Samplers",
+   "manufacturer": "Image-Line",
+   "subcategory": "Sampler",
+   "tags": [
+    "sampler"
+   ]
+  },
+  {
+   "patterns": [
+    "fruitykick"
+   ],
+   "name": "Fruity Kick",
+   "kind": "generator",
+   "category": "Drums and Percussion",
+   "manufacturer": "Image-Line",
+   "subcategory": "808",
+   "tags": [
+    "kick"
+   ]
+  },
+  {
+   "patterns": [
+    "transistorbass"
+   ],
+   "name": "Transistor Bass",
+   "kind": "generator",
+   "category": "Bass",
+   "manufacturer": "Image-Line",
+   "subcategory": "Synth Bass",
+   "tags": [
+    "303"
+   ]
+  },
+  {
+   "patterns": [
+    "flkeys"
+   ],
+   "name": "FL Keys",
+   "kind": "generator",
+   "category": "Keys and Pianos",
+   "manufacturer": "Image-Line",
+   "subcategory": "Piano",
+   "tags": [
+    "piano"
+   ]
+  },
+  {
+   "patterns": [
+    "toxicbiohazard"
+   ],
+   "name": "Toxic Biohazard",
+   "kind": "generator",
+   "category": "Synthesizers",
+   "manufacturer": "Image-Line",
+   "subcategory": "FM",
+   "tags": [
+    "fm"
+   ]
+  },
+  {
+   "patterns": [
+    "poizone"
+   ],
+   "name": "PoiZone",
+   "kind": "generator",
+   "category": "Synthesizers",
+   "manufacturer": "Image-Line",
+   "subcategory": "Subtractive"
+  },
+  {
+   "patterns": [
+    "sakura"
+   ],
+   "name": "Sakura",
+   "kind": "generator",
+   "category": "Synthesizers",
+   "manufacturer": "Image-Line",
+   "subcategory": "Physical Modeling",
+   "tags": [
+    "strings"
+   ]
+  },
+  {
+   "patterns": [
+    "morphine"
+   ],
+   "name": "Morphine",
+   "kind": "generator",
+   "category": "Synthesizers",
+   "manufacturer": "Image-Line",
+   "subcategory": "Additive",
+   "tags": [
+    "additive"
+   ]
+  },
+  {
+   "patterns": [
+    "ogun"
+   ],
+   "name": "Ogun",
+   "kind": "generator",
+   "category": "Synthesizers",
+   "manufacturer": "Image-Line",
+   "subcategory": "Additive",
+   "tags": [
+    "metallic"
+   ]
+  },
+  {
+   "patterns": [
+    "fruitygranulizer"
+   ],
+   "name": "Fruity Granulizer",
+   "kind": "generator",
+   "category": "Samplers",
+   "manufacturer": "Image-Line",
+   "subcategory": "Sampler",
+   "tags": [
+    "granular"
+   ]
+  },
+  {
+   "patterns": [
+    "sampletank"
+   ],
+   "name": "SampleTank",
+   "kind": "generator",
+   "category": "Romplers",
+   "manufacturer": "IK Multimedia",
+   "subcategory": "Workstation",
+   "tags": [
+    "presets"
+   ]
+  },
+  {
+   "patterns": [
+    "nexus"
+   ],
+   "name": "Nexus",
+   "kind": "generator",
+   "category": "Romplers",
+   "manufacturer": "reFX",
+   "subcategory": "Rompler",
+   "tags": [
+    "presets"
+   ]
+  },
+  {
+   "patterns": [
+    "electra"
+   ],
+   "name": "ElectraX",
+   "kind": "generator",
+   "category": "Synthesizers",
+   "manufacturer": "Tone2",
+   "subcategory": "Hybrid"
+  },
+  {
+   "patterns": [
+    "addictivedrums"
+   ],
+   "name": "Addictive Drums",
+   "kind": "generator",
+   "category": "Drums and Percussion",
+   "manufacturer": "XLN Audio",
+   "subcategory": "Acoustic Drums",
+   "tags": [
+    "drums"
+   ]
+  },
+  {
+   "patterns": [
+    "addictivekeys"
+   ],
+   "name": "Addictive Keys",
+   "kind": "generator",
+   "category": "Keys and Pianos",
+   "manufacturer": "XLN Audio",
+   "subcategory": "Piano",
+   "tags": [
+    "piano"
+   ]
+  },
+  {
+   "patterns": [
+    "xo"
+   ],
+   "name": "XO",
+   "kind": "generator",
+   "category": "Drums and Percussion",
+   "manufacturer": "XLN Audio",
+   "subcategory": "Drum Machine",
+   "tags": [
+    "drums"
+   ]
+  },
+  {
+   "patterns": [
+    "superiordrummer"
+   ],
+   "name": "Superior Drummer",
+   "kind": "generator",
+   "category": "Drums and Percussion",
+   "manufacturer": "Toontrack",
+   "subcategory": "Acoustic Drums",
+   "tags": [
+    "drums"
+   ]
+  },
+  {
+   "patterns": [
+    "ezdrummer"
+   ],
+   "name": "EZdrummer",
+   "kind": "generator",
+   "category": "Drums and Percussion",
+   "manufacturer": "Toontrack",
+   "subcategory": "Acoustic Drums",
+   "tags": [
+    "drums"
+   ]
+  },
+  {
+   "patterns": [
+    "ezkeys"
+   ],
+   "name": "EZkeys",
+   "kind": "generator",
+   "category": "Keys and Pianos",
+   "manufacturer": "Toontrack",
+   "subcategory": "Piano",
+   "tags": [
+    "piano"
+   ]
+  },
+  {
+   "patterns": [
+    "labs"
+   ],
+   "name": "LABS",
+   "kind": "generator",
+   "category": "Orchestral",
+   "manufacturer": "Spitfire Audio",
+   "subcategory": "Full Orchestra",
+   "tags": [
+    "free"
+   ]
+  },
+  {
+   "patterns": [
+    "bbcsymphony"
+   ],
+   "name": "BBC Symphony Orchestra",
+   "kind": "generator",
+   "category": "Orchestral",
+   "manufacturer": "Spitfire Audio",
+   "subcategory": "Full Orchestra",
+   "tags": [
+    "orchestral"
+   ]
+  },
+  {
+   "patterns": [
+    "opus"
+   ],
+   "name": "Opus",
+   "kind": "generator",
+   "category": "Orchestral",
+   "manufacturer": "EastWest",
+   "subcategory": "Full Orchestra",
+   "tags": [
+    "orchestral"
+   ]
+  },
+  {
+   "patterns": [
+    "playengine",
+    "eastwestplay"
+   ],
+   "name": "PLAY",
+   "kind": "generator",
+   "category": "Samplers",
+   "manufacturer": "EastWest",
+   "subcategory": "Instrument Host"
+  },
+  {
+   "patterns": [
+    "ample"
+   ],
+   "name": "Ample Guitar",
+   "kind": "generator",
+   "category": "Guitars",
+   "manufacturer": "Ample Sound",
+   "subcategory": "Acoustic",
+   "tags": [
+    "guitar"
+   ]
+  },
+  {
+   "patterns": [
+    "vcvrack"
+   ],
+   "name": "VCV Rack",
+   "kind": "generator",
+   "category": "Modular",
+   "manufacturer": "VCV",
+   "subcategory": "Modular",
+   "tags": [
+    "modular"
+   ]
+  },
+  {
+   "patterns": [
+    "komplete"
+   ],
+   "name": "Komplete",
+   "kind": "generator",
+   "category": "Instrument Suites",
+   "manufacturer": "Native Instruments",
+   "subcategory": "Suite"
+  }
+ ]
+}

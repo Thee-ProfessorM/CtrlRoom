@@ -1,0 +1,25 @@
+//! CtrlRoom engine.
+//!
+//! The work is split into the phases from the specification:
+//! - [`inventory`]: Phase A, read the Plugin database (never writes).
+//! - [`classify`]: automatic identification from local evidence.
+//! - [`plan`]: Phases B and C, proposed folders, safety checks and preview.
+//! - [`backup`]: Phase D, complete verified backups.
+//! - [`txn`]: Phases E to H, staging, commit, validation, rollback and recovery.
+
+pub mod backup;
+pub mod classify;
+pub mod detect;
+pub mod duplicates;
+pub mod engine;
+pub mod env;
+pub mod inventory;
+pub mod model;
+pub mod nfo;
+pub mod plan;
+pub mod store;
+pub mod synth;
+pub mod txn;
+pub mod util;
+
+pub use engine::Engine;

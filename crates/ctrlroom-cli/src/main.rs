@@ -4,6 +4,7 @@
 //! ctrlroom-cli scan <database>                 read-only scan, prints JSON
 //! ctrlroom-cli plan <database> [data-dir]      print the proposed folders as JSON
 //! ctrlroom-cli library <database> [data-dir]   print what the app would show, as JSON
+//! ctrlroom-cli dump <database> [data-dir]      everything the interface shows, as JSON
 //! ctrlroom-cli apply <database> <data-dir>     apply the plan (synthetic data only!)
 
 use anyhow::{bail, Result};
@@ -47,8 +48,21 @@ fn main() -> Result<()> {
             let r = e.apply(&Default::default())?;
             println!("{}", serde_json::to_string_pretty(&r)?);
         }
+        "dump" => {
+            // Everything the interface needs, for interface tests and screenshots.
+            let e = engine(args.get(1).expect("database path"), args.get(2))?;
+            let out = serde_json::json!({
+                "status": e.status(),
+                "library": e.library()?,
+                "plan": e.plan()?,
+                "duplicates": e.duplicates()?,
+                "categories": e.rules_categories(),
+                "backups": e.backups()?,
+            });
+            println!("{}", serde_json::to_string(&out)?);
+        }
         _ => {
-            eprintln!("commands: synth, scan, plan, library, apply");
+            eprintln!("commands: synth, scan, plan, library, dump, apply");
         }
     }
     Ok(())

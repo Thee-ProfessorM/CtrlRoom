@@ -1,0 +1,303 @@
+//! Tauri shell: exposes the CtrlRoom engine to the interface as commands.
+
+use ctrlroom_core::engine::{AppSettings, Library, Patch, Status};
+use ctrlroom_core::env::{AppPaths, RealHost};
+use ctrlroom_core::plan::{LayoutSettings, Plan};
+use ctrlroom_core::txn::{Faults, Journal, TxnReport};
+use ctrlroom_core::{backup::BackupSummary, detect::Candidate, duplicates::DuplicateGroup, store::Collection, Engine};
+use std::io::Write;
+use std::path::PathBuf;
+use std::sync::{Arc, Mutex};
+use tauri::State;
+
+type Shared = Arc<Mutex<Engine>>;
+type R<T> = Result<T, String>;
+
+fn err(e: anyhow::Error) -> String {
+    format!("{e:#}")
+}
+
+/// Run blocking engine work off the interface thread.
+async fn with<T: Send + 'static>(state: &Shared, f: impl FnOnce(&mut Engine) -> anyhow::Result<T> + Send + 'static) -> R<T> {
+    let s = state.clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        let mut g = s.lock().map_err(|_| "CtrlRoom is busy. Please try again.".to_string())?;
+        f(&mut g).map_err(err)
+    })
+    .await
+    .map_err(|e| e.to_string())?
+}
+
+fn log_line(e: &Engine, msg: &str) {
+    let path = e.paths.logs().join("ctrlroom.log");
+    if let Ok(mut f) = std::fs::OpenOptions::new().create(true).append(true).open(path) {
+        let _ = writeln!(f, "{} {msg}", ctrlroom_core::util::now_iso());
+    }
+}
+
+#[tauri::command]
+async fn status(state: State<'_, Shared>) -> R<Status> {
+    with(&state, |e| Ok(e.status())).await
+}
+
+#[tauri::command]
+async fn settings(state: State<'_, Shared>) -> R<AppSettings> {
+    with(&state, |e| Ok(e.settings())).await
+}
+
+#[tauri::command]
+async fn detect(state: State<'_, Shared>) -> R<Vec<Candidate>> {
+    with(&state, |e| Ok(e.detect())).await
+}
+
+#[tauri::command]
+async fn set_db_path(state: State<'_, Shared>, path: String) -> R<Candidate> {
+    with(&state, move |e| e.set_db_path(&PathBuf::from(path))).await
+}
+
+#[tauri::command]
+async fn set_backups_dir(state: State<'_, Shared>, path: String) -> R<()> {
+    with(&state, move |e| e.set_backups_dir(&PathBuf::from(path))).await
+}
+
+#[tauri::command]
+async fn set_view(state: State<'_, Shared>, view: String) -> R<()> {
+    with(&state, move |e| e.set_view(&view)).await
+}
+
+#[tauri::command]
+async fn scan(state: State<'_, Shared>) -> R<Library> {
+    with(&state, |e| {
+        let lib = e.scan()?;
+        log_line(e, &format!("Scanned {} entries ({} new)", lib.items.len(), lib.diff.new_entries.len()));
+        Ok(lib)
+    })
+    .await
+}
+
+#[tauri::command]
+async fn library(state: State<'_, Shared>) -> R<Library> {
+    with(&state, |e| e.library()).await
+}
+
+#[tauri::command]
+async fn update_entries(state: State<'_, Shared>, ids: Vec<String>, patch: Patch) -> R<Library> {
+    with(&state, move |e| e.update(&ids, &patch)).await
+}
+
+#[tauri::command]
+async fn reset_entries(state: State<'_, Shared>, ids: Vec<String>) -> R<Library> {
+    with(&state, move |e| e.reset(&ids)).await
+}
+
+#[tauri::command]
+async fn mark_reviewed(state: State<'_, Shared>, ids: Vec<String>) -> R<Library> {
+    with(&state, move |e| e.mark_reviewed(&ids)).await
+}
+
+#[tauri::command]
+async fn get_plan(state: State<'_, Shared>) -> R<Plan> {
+    with(&state, |e| e.plan()).await
+}
+
+#[tauri::command]
+async fn set_layout(state: State<'_, Shared>, layout: LayoutSettings) -> R<Library> {
+    with(&state, move |e| {
+        e.set_layout(layout)?;
+        e.library()
+    })
+    .await
+}
+
+#[tauri::command]
+async fn apply_plan(state: State<'_, Shared>) -> R<TxnReport> {
+    with(&state, |e| {
+        let r = e.apply(&Faults::default());
+        match &r {
+            Ok(r) => log_line(e, &format!("Organized: {} entries moved, backup {:?}", r.entries_moved, r.backup_id)),
+            Err(x) => log_line(e, &format!("Organize failed: {x:#}")),
+        }
+        r
+    })
+    .await
+}
+
+#[tauri::command]
+async fn backups(state: State<'_, Shared>) -> R<Vec<BackupSummary>> {
+    with(&state, |e| e.backups()).await
+}
+
+#[tauri::command]
+async fn create_backup(state: State<'_, Shared>) -> R<BackupSummary> {
+    with(&state, |e| e.create_backup()).await
+}
+
+#[tauri::command]
+async fn verify_backup(state: State<'_, Shared>, id: String) -> R<bool> {
+    with(&state, move |e| e.verify_backup(&id)).await
+}
+
+#[tauri::command]
+async fn restore_backup(state: State<'_, Shared>, id: String) -> R<TxnReport> {
+    with(&state, move |e| {
+        let r = e.restore(&id, &Faults::default());
+        log_line(e, &format!("Restore {id}: {}", if r.is_ok() { "ok".to_string() } else { format!("{:#}", r.as_ref().err().unwrap()) }));
+        r
+    })
+    .await
+}
+
+#[tauri::command]
+async fn undo_last(state: State<'_, Shared>) -> R<TxnReport> {
+    with(&state, |e| {
+        let r = e.undo(&Faults::default());
+        log_line(e, &format!("Undo: {}", if r.is_ok() { "ok".to_string() } else { format!("{:#}", r.as_ref().err().unwrap()) }));
+        r
+    })
+    .await
+}
+
+#[tauri::command]
+async fn delete_backup(state: State<'_, Shared>, id: String) -> R<()> {
+    with(&state, move |e| {
+        log_line(e, &format!("Deleted backup {id} at the user's request"));
+        e.delete_backup(&id)
+    })
+    .await
+}
+
+#[tauri::command]
+async fn recover(state: State<'_, Shared>) -> R<Vec<String>> {
+    with(&state, |e| e.recover()).await
+}
+
+#[tauri::command]
+async fn history(state: State<'_, Shared>) -> R<Vec<Journal>> {
+    with(&state, |e| e.history()).await
+}
+
+#[tauri::command]
+async fn duplicates(state: State<'_, Shared>) -> R<Vec<DuplicateGroup>> {
+    with(&state, |e| e.duplicates()).await
+}
+
+#[tauri::command]
+async fn thumbnail(state: State<'_, Shared>, id: String) -> R<Option<String>> {
+    with(&state, move |e| e.thumbnail(&id)).await
+}
+
+#[tauri::command]
+async fn set_artwork(state: State<'_, Shared>, id: String, path: Option<String>) -> R<()> {
+    with(&state, move |e| e.set_custom_artwork(&id, path.as_deref().map(std::path::Path::new))).await
+}
+
+#[tauri::command]
+async fn categories(state: State<'_, Shared>) -> R<serde_json::Value> {
+    with(&state, |e| Ok(serde_json::to_value(e.rules_categories())?)).await
+}
+
+#[tauri::command]
+async fn collections(state: State<'_, Shared>) -> R<Vec<Collection>> {
+    with(&state, |e| e.collections()).await
+}
+
+#[tauri::command]
+async fn create_collection(state: State<'_, Shared>, name: String, ids: Vec<String>) -> R<Vec<Collection>> {
+    with(&state, move |e| {
+        let id = e.store.create_collection(&name)?;
+        e.store.set_collection_members(id, &ids, &[])?;
+        e.collections()
+    })
+    .await
+}
+
+#[tauri::command]
+async fn rename_collection(state: State<'_, Shared>, id: i64, name: String) -> R<Vec<Collection>> {
+    with(&state, move |e| {
+        e.store.rename_collection(id, &name)?;
+        e.collections()
+    })
+    .await
+}
+
+#[tauri::command]
+async fn delete_collection(state: State<'_, Shared>, id: i64) -> R<Vec<Collection>> {
+    with(&state, move |e| {
+        e.store.delete_collection(id)?;
+        e.collections()
+    })
+    .await
+}
+
+#[tauri::command]
+async fn set_collection_members(state: State<'_, Shared>, id: i64, add: Vec<String>, remove: Vec<String>) -> R<Vec<Collection>> {
+    with(&state, move |e| {
+        e.store.set_collection_members(id, &add, &remove)?;
+        e.collections()
+    })
+    .await
+}
+
+#[tauri::command]
+async fn profiles(state: State<'_, Shared>) -> R<Vec<(String, LayoutSettings)>> {
+    with(&state, |e| e.store.profiles()).await
+}
+
+#[tauri::command]
+async fn save_profile(state: State<'_, Shared>, name: String, layout: LayoutSettings) -> R<()> {
+    with(&state, move |e| e.store.save_profile(&name, &layout)).await
+}
+
+#[tauri::command]
+async fn delete_profile(state: State<'_, Shared>, name: String) -> R<()> {
+    with(&state, move |e| e.store.delete_profile(&name)).await
+}
+
+#[cfg_attr(mobile, tauri::mobile_entry_point)]
+pub fn run() {
+    let paths = AppPaths::default_location().expect("local app data folder");
+    let engine = Engine::open(paths, Box::new(RealHost)).expect("open CtrlRoom data");
+    let shared: Shared = Arc::new(Mutex::new(engine));
+    tauri::Builder::default()
+        .plugin(tauri_plugin_dialog::init())
+        .plugin(tauri_plugin_opener::init())
+        .manage(shared)
+        .invoke_handler(tauri::generate_handler![
+            status,
+            settings,
+            detect,
+            set_db_path,
+            set_backups_dir,
+            set_view,
+            scan,
+            library,
+            update_entries,
+            reset_entries,
+            mark_reviewed,
+            get_plan,
+            set_layout,
+            apply_plan,
+            backups,
+            create_backup,
+            verify_backup,
+            restore_backup,
+            undo_last,
+            delete_backup,
+            recover,
+            history,
+            duplicates,
+            thumbnail,
+            set_artwork,
+            categories,
+            collections,
+            create_collection,
+            rename_collection,
+            delete_collection,
+            set_collection_members,
+            profiles,
+            save_profile,
+            delete_profile
+        ])
+        .run(tauri::generate_context!())
+        .expect("error while running CtrlRoom");
+}

@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["crates/ctrlroom-core", "crates/ctrlroom-cli"]
+members = ["crates/ctrlroom-core", "crates/ctrlroom-cli", "src-tauri"]
 
 [workspace.package]
 version = "0.1.0"

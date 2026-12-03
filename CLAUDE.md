@@ -1,0 +1,57 @@
+# CtrlRoom: project instructions
+
+Persistent summary of the specification. Read this before changing anything.
+
+## Who it is for
+
+A music producer (not a developer) on Windows 10/11 using FL Studio. Talk in plain, short English. No jargon in user-facing text. Build things for them. Never ask them to edit code.
+
+## What it is
+
+A standalone Windows desktop app that scans, identifies, categorizes and physically reorganizes FL Studio's native Plugin database folders (Effects and Generators), so the organization shows inside FL Studio. Plus a Maschine/Komplete Kontrol-inspired visual browser (no NI branding or assets).
+
+Stack: Tauri 2, React, TypeScript, Rust, SQLite, Tailwind 4, Lucide icons, NSIS installer. Local only. No paid services, accounts or cloud AI.
+
+## Hard safety rules
+
+- Never move, delete or modify VST/VST3/CLAP binaries, licenses, DLLs or FL Studio executables.
+- Never write to `Plugin database/Installed`. It is a read-only inventory.
+- Never change the user's real FL Studio database without explicit approval. Real database work order: read-only scan, show preview, get confirmation, apply with backup.
+- Every filesystem change goes through `crates/ctrlroom-core/src/txn.rs` (backup, stage, journaled swap, validate, rollback). No other code path moves files.
+- Never overwrite files. Collisions are renamed with " (2)" and reported, or block.
+- Never execute plugin binaries to identify them. Never invent metadata. Unknown stays unknown.
+- Never delete backups automatically. Never delete duplicates.
+- Do not claim multi-folder operations are atomic.
+- Apply only while FL Studio is closed.
+
+## FL Studio facts (verified against Image-Line manual and community tools, 2026-12)
+
+- Default location: `%USERPROFILE%\Documents\Image-Line\FL Studio\Presets\Plugin database`. The User data folder can be moved (F10 > File settings) and Documents can be redirected by OneDrive.
+- `Effects/` and `Generators/` hold favorites (`.fst` preset, optional `.nfo`, optional `.png`/`.bmp` thumbnail). Users may create sub folders. The manual says it is a normal folder you can reorganize with any file manager.
+- `Installed/<Effects|Generators>/<VST|VST3|CLAP|Fruity|New>/<name>.nfo` lists installed plugins. Keys include `ps_name`, `ps_file_vendorname_0`, `ps_file_type_0`. `New` duplicates other folders. `VerifiedIDs.nfo` is not a plugin.
+- Still to verify on the user's PC: exact `.nfo` keys in Effects/Generators entries, thumbnail naming, and that the plugin picker and menus show sub folders after restart.
+
+## User's own conventions
+
+Their favorites use CATEGORY prefixes: COMP, DELAY, EQ, FX, LIMITER, MASTER, REVERB, STRIP, VOX (see `rules/favorites.json`). The prefix is the strongest automatic evidence after their own corrections. STRIP maps to "Channel Strips" and VOX to "Vocal Processing" (added to the default categories for them).
+
+## Organization
+
+- Modes: Category (default), Manufacturer, Hybrid (category/maker), Custom.
+- Default effect folders `01 - EQ` ... `15 - Channel Strips`, `99 - Uncategorized`. Generator folders `01 - Synthesizers` ... `10 - Instrument Suites`. Only non-empty folders unless the user asks.
+- Subcategories are tags by default, optional sub folders.
+- User corrections are stored by entry id and always win, across rescans and mode changes.
+
+## Priorities
+
+0.1 (done in code): detection, inventory, classification, gallery/list, search, editing, plan, preview, backup, staged apply, rollback, undo, restore, recovery, Windows installer.
+0.2: better makers, drag and drop (done), bulk edit (done), tags, collections (basic done), duplicate review with hide, artwork.
+0.3: bigger rule library, natural language search, optional AI, new plugin detection (basic done), layout profiles (basic done).
+0.4: floating window, shortcuts, plugin loading experiments, presets, chains. Do not promise direct VST loading.
+
+## Working rules
+
+- Engine first, tested on synthetic data (`synth.rs`), then interface.
+- Run `cargo test -p ctrlroom-core` after engine changes. Keep the 35 tests green and add tests for new cases.
+- Keep user docs (`docs/USER_GUIDE.md`) separate from developer docs.
+- Windows builds: GitHub Actions (`.github/workflows/windows.yml`) or `scripts/build-windows.ps1`. Linux cross-build with mingw for quick checks.

@@ -1,0 +1,131 @@
+# CtrlRoom User Guide
+
+CtrlRoom sorts your FL Studio plugins into neat folders. The folders show up inside FL Studio, in the Browser and in the plugin menus.
+
+You do not need to know anything about code to use it.
+
+## What CtrlRoom changes, and what it never touches
+
+CtrlRoom only moves the small "favorite" files that FL Studio keeps for each plugin. These live in two folders:
+
+- Plugin database > Effects
+- Plugin database > Generators
+
+CtrlRoom never touches:
+
+- Your plugins themselves (VST, VST3 and CLAP files)
+- Your plugin licenses
+- FL Studio itself
+- The Plugin database > Installed folder (FL Studio's own list of what is installed)
+- Your projects
+
+Before every change, CtrlRoom makes a full backup and checks it. You can undo any change with one click.
+
+## Install
+
+1. Run the file `CtrlRoom_0.1.0_x64-setup.exe`.
+2. Windows may show a blue "Windows protected your PC" box, because the app is new and not signed. Click "More info", then "Run anyway".
+3. Follow the steps. CtrlRoom installs for your Windows user only. It does not need admin rights.
+4. Open CtrlRoom from the Start menu.
+
+If your computer does not have Microsoft Edge WebView2 (almost all Windows 10 and 11 computers do), the installer downloads it for you.
+
+## First launch
+
+1. CtrlRoom looks for your FL Studio plugin database. It checks your Documents folder, OneDrive and FL Studio's own settings.
+2. Click the one it finds. If it finds none, click "Choose folder" and pick the folder called "Plugin database". It is usually in Documents > Image-Line > FL Studio > Presets.
+3. CtrlRoom reads your plugins. This only reads. Nothing changes.
+
+## Find your way around
+
+- Top bar: search, Scan Library, Auto-Organize, Preview Changes, Apply to FL Studio, Settings.
+- Left side: All Plugins, Favorites, Recently Added, Uncategorized, Instruments, Effects, Possible Duplicates, Backups, and lists of categories, manufacturers and collections.
+- Middle: your plugins as cards. Switch to a list with the buttons at the top right.
+- Right side: details of the plugin you clicked. Change its category, maker, tags and notes here.
+- Bottom bar: totals, pending changes, last scan time and which database is connected.
+
+Each card shows how sure CtrlRoom is:
+
+- Sure (green): known plugin or your own name prefix.
+- Likely (yellow): a good guess.
+- Guess (red) or Uncategorized: please check these.
+- Edited (orange): you set it yourself.
+
+## Your name prefixes
+
+You already name favorites like "COMP The Glue" and "EQ Pro-Q 4". CtrlRoom reads that first word and uses it as the category:
+
+- COMP goes to Dynamics
+- DELAY goes to Delay
+- EQ goes to EQ
+- FX goes to Creative FX
+- LIMITER goes to Mastering (Limiter)
+- MASTER goes to Mastering
+- REVERB goes to Reverb
+- STRIP goes to Channel Strips
+- VOX goes to Vocal Processing
+
+Your prefix always wins over CtrlRoom's own guess. If you want the prefix gone once the plugin sits in a category folder, turn on "Remove name prefixes" in Settings.
+
+## Fix a category
+
+1. Click a plugin.
+2. On the right, pick a new Category. Or type a new one with "New category...".
+3. Change the Manufacturer or Subcategory if needed.
+
+To change many at once, hold Ctrl and click several plugins (or Shift-click a range, or press Ctrl+A). Then edit them together on the right.
+
+You can also drag plugins onto a category, manufacturer or collection on the left.
+
+Your corrections are saved and always win. They stay when you scan again. "Restore automatic classification" undoes your correction.
+
+## Search
+
+Type anything. Every word must match. Examples:
+
+- FabFilter EQ
+- FET compressor
+- tape saturation
+- vocal reverb
+- wavetable synth
+
+Press Ctrl+F to jump to the search box.
+
+## Apply the new folders to FL Studio
+
+1. Save your work and close FL Studio.
+2. Click Preview Changes. You see your folders now (left) and after (right). The Changes tab lists every move. Nothing has changed yet.
+3. Click "Apply to FL Studio...". Tick "FL Studio is closed" and click "Back up and apply".
+4. CtrlRoom backs up, builds the new folders, swaps them in, and checks every file. If anything goes wrong, your old folders go straight back.
+5. Open FL Studio. Your new folders appear in the Browser under Plugin database and in the plugin menus.
+
+## Change your mind
+
+Go to Backups on the left and click "Undo last organization". Your folders go back to how they were before the last change.
+
+You can also pick any backup and click Restore. CtrlRoom backs up your current folders first, so you never lose anything.
+
+## New plugins
+
+When you install new plugins and add them in FL Studio's Plugin Manager, open CtrlRoom and click Scan Library. New entries appear in Recently Added with a "New" badge, already sorted. Check them, then Preview and Apply.
+
+## Settings
+
+- How to organize: Category (default), Manufacturer, Hybrid (category then maker) or Custom (your own folders).
+- Number the category folders: keeps the order, like "01 - EQ".
+- Remove name prefixes: turns "COMP The Glue" into "The Glue" inside the Dynamics folder.
+- Add subcategory folders: for example Dynamics > FET.
+- Categories: rename them, renumber them or add your own.
+- Layout profiles: save a setup under a name and load it later.
+- Backups: choose where backups are kept.
+
+Changing settings only changes the preview. Your FL Studio folders change only when you apply.
+
+## If something goes wrong
+
+- "FL Studio is running": close FL Studio, including any open plugin windows, and try again.
+- "Not enough disk space": free some space. CtrlRoom needs room for a backup.
+- "Your plugin database changed since the preview": FL Studio or another program changed it. Click Scan Library, then Preview again.
+- "CtrlRoom was interrupted" at start: click "Recover now". CtrlRoom puts your original folders back.
+
+Your backups live in `%LOCALAPPDATA%\CtrlRoom\Backups` unless you chose another folder.

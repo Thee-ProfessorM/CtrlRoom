@@ -1,6 +1,8 @@
-# Known limitations (v0.1)
+# Known limitations (v0.1.1)
 
-- Real FL Studio check still to do. The engine is tested on a synthetic database that copies FL Studio's layout. The first run against a real database must be supervised: read-only scan, preview, then apply with a fresh backup. See "Real-world verification" below.
+- A read-only check against a real FL Studio database was done on 2026-12-03 (590 entries, no blockers). Applying to a real database has not been done yet. The first apply must be supervised: preview, then apply with a fresh backup. See "Real-world verification" below.
+- Copies of the same plugin in two folders end up side by side, the second one named "(2)". Use Duplicates to hide the copies you do not need before applying.
+- Plugins CtrlRoom does not know and that sit outside your own folders go to Uncategorized. Drag them onto a category.
 - FL Studio picks up folder changes when it starts. If it was open, restart it. CtrlRoom refuses to apply while FL Studio runs.
 - Only folders and file names change. CtrlRoom never edits `.fst` or `.nfo` contents.
 - The Windows build is not code-signed. Windows SmartScreen shows a warning the first time.

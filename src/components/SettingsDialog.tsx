@@ -3,7 +3,7 @@ import { FolderOpen, Plus, Trash2, Save, Upload } from "lucide-react";
 import { open } from "@tauri-apps/plugin-dialog";
 import { revealItemInDir } from "@tauri-apps/plugin-opener";
 import type { Candidate, FolderDef, Kind, LayoutSettings, Mode, Status } from "../api";
-import { api, errText } from "../api";
+import { api, errText, FOLDER_ICONS } from "../api";
 import { Modal, Toggle, Spinner } from "./ui";
 
 const MODES: { id: Mode; title: string; text: string; example: string }[] = [
@@ -40,7 +40,11 @@ export function SettingsDialog({
 
   const cats = kind === "effect" ? layout.effect_categories : layout.generator_categories;
   const setCats = (c: FolderDef[]) => setLayout(kind === "effect" ? { ...layout, effect_categories: c } : { ...layout, generator_categories: c });
-  const folder = (d: FolderDef) => (layout.numbered ? `${String(d.number).padStart(2, "0")} - ${d.name}` : d.name);
+  const folder = (d: FolderDef) => {
+    const icon = layout.icons && FOLDER_ICONS[d.name] ? `${FOLDER_ICONS[d.name]} ` : "";
+    return layout.numbered ? `${String(d.number).padStart(2, "0")} - ${icon}${d.name}` : `${icon}${d.name}`;
+  };
+  const keepFav = layout.keep_folders.some((k) => k.toUpperCase() === "FAVORITES");
 
   const save = async () => {
     setSaving(true);
@@ -119,6 +123,13 @@ export function SettingsDialog({
         </div>
         <div className="grid grid-cols-2 gap-x-6 mt-3">
           <Toggle on={layout.numbered} onChange={(v) => setLayout({ ...layout, numbered: v })} label="Number the category folders" hint='Keeps your order in FL Studio, like "01 - EQ".' />
+          <Toggle on={layout.icons} onChange={(v) => setLayout({ ...layout, icons: v })} label="Put icons on the folders" hint='Like "01 - 🎛️ EQ". Shows in FL Studio too.' />
+          <Toggle
+            on={keepFav}
+            onChange={(v) => setLayout({ ...layout, keep_folders: v ? [...layout.keep_folders, "FAVORITES"] : layout.keep_folders.filter((k) => k.toUpperCase() !== "FAVORITES") })}
+            label="Leave my FAVORITES folder alone"
+            hint="Plugins in a folder called FAVORITES (with or without an icon) stay where they are."
+          />
           <Toggle on={layout.strip_prefixes} onChange={(v) => setLayout({ ...layout, strip_prefixes: v })} label='Remove name prefixes like "COMP "' hint="Once a plugin sits in a category folder, the prefix is not needed. Renames the entry." />
           <Toggle on={layout.subcategory_folders} onChange={(v) => setLayout({ ...layout, subcategory_folders: v })} label="Add subcategory folders" hint="For example Dynamics / FET. Makes menus one level deeper." />
           <Toggle on={layout.include_empty} onChange={(v) => setLayout({ ...layout, include_empty: v })} label="Create empty category folders" hint="Off: only folders that have plugins." />

@@ -659,7 +659,7 @@ dependencies = [
 
 [[package]]
 name = "ctrlroom"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "anyhow",
  "ctrlroom-core",
@@ -673,7 +673,7 @@ dependencies = [
 
 [[package]]
 name = "ctrlroom-cli"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "anyhow",
  "ctrlroom-core",
@@ -682,7 +682,7 @@ dependencies = [
 
 [[package]]
 name = "ctrlroom-core"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "anyhow",
  "base64 0.22.1",

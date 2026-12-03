@@ -58,6 +58,9 @@ pub struct Entry {
     /// File extensions in the group that CtrlRoom does not recognise (kept with the entry).
     pub unknown_extensions: Vec<String>,
     pub total_size: u64,
+    /// Facts read from the `.fst` preset (plugin name, maker, plugin file type).
+    #[serde(default)]
+    pub fst: Option<crate::fst::FstInfo>,
 }
 
 /// A plugin as listed in FL Studio's read-only `Installed` inventory.

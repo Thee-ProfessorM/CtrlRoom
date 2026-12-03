@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.1.1 (2026-12-03)
+
+Fitted to a real FL Studio database.
+
+- Reads each preset (.fst) for the plugin's real name, maker and type (VST, VST3, CLAP or FL Studio's own). Read only.
+- Your own folders count more than CtrlRoom's library. Icons and numbers in folder names are understood ("🧱 COMP" means Dynamics).
+- FL Studio's automatic folders (Fx-EQ, Instrument-Synth, New) are used as a hint.
+- When the same plugin sits in two places and you filed one copy, the other copy follows your choice.
+- Loose thumbnails and .nfo files whose preset sits in another folder now move next to their preset.
+- New default layout: numbered folders with icons and makers inside, like "Effects/01 - 🎛️ EQ/FabFilter". Icons can be turned off in Settings.
+- A folder called FAVORITES (with or without an icon) is left alone. Can be turned off in Settings.
+- Instruments get a Utility category. About 20 more plugins in the bundled library.
+
 ## 0.1.0 (2026-12-03)
 
 First working version.

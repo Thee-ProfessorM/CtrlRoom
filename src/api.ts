@@ -77,7 +77,18 @@ export interface LayoutSettings {
   subcategory_folders: boolean;
   include_empty: boolean;
   custom_paths: Record<string, string>;
+  icons: boolean;
+  keep_folders: string[];
 }
+
+/** Same icons the engine puts in folder names (crates/ctrlroom-core/src/plan.rs icon_for). */
+export const FOLDER_ICONS: Record<string, string> = {
+  EQ: "🎛️", Dynamics: "🧱", Saturation: "🔥", Reverb: "🌊", Delay: "⏱️", Modulation: "🌀",
+  "Pitch Correction": "🎵", "Stereo Imaging": "🔊", Mastering: "💿", "Creative FX": "✨", Restoration: "🩹",
+  Metering: "📊", Utility: "🧠", "Vocal Processing": "🎤", "Channel Strips": "🎚️", Synthesizers: "🎹",
+  Samplers: "🎼", "Keys and Pianos": "🎶", "Drums and Percussion": "🥁", Bass: "🔉", Guitars: "🎸",
+  Orchestral: "🎻", Modular: "🔌", Romplers: "💽", "Instrument Suites": "🧰", Uncategorized: "❓",
+};
 
 export interface Status {
   db_path: string | null;

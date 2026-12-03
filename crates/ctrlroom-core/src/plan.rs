@@ -42,13 +42,60 @@ pub struct LayoutSettings {
     pub include_empty: bool,
     /// Custom mode: category name -> folder path (use "/" for nesting).
     pub custom_paths: BTreeMap<String, String>,
+    /// Put an icon in category folder names, for example "01 - 🎛️ EQ".
+    #[serde(default = "yes")]
+    pub icons: bool,
+    /// Top level folders CtrlRoom leaves exactly as they are (matched without icons or numbers).
+    #[serde(default = "default_keep")]
+    pub keep_folders: Vec<String>,
+}
+
+fn yes() -> bool {
+    true
+}
+
+fn default_keep() -> Vec<String> {
+    vec!["FAVORITES".into()]
+}
+
+/// Icon shown in front of a category folder name. Unknown (custom) categories get none.
+pub fn icon_for(category: &str) -> Option<&'static str> {
+    Some(match category {
+        "EQ" => "🎛️",
+        "Dynamics" => "🧱",
+        "Saturation" => "🔥",
+        "Reverb" => "🌊",
+        "Delay" => "⏱️",
+        "Modulation" => "🌀",
+        "Pitch Correction" => "🎵",
+        "Stereo Imaging" => "🔊",
+        "Mastering" => "💿",
+        "Creative FX" => "✨",
+        "Restoration" => "🩹",
+        "Metering" => "📊",
+        "Utility" => "🧠",
+        "Vocal Processing" => "🎤",
+        "Channel Strips" => "🎚️",
+        "Synthesizers" => "🎹",
+        "Samplers" => "🎼",
+        "Keys and Pianos" => "🎶",
+        "Drums and Percussion" => "🥁",
+        "Bass" => "🔉",
+        "Guitars" => "🎸",
+        "Orchestral" => "🎻",
+        "Modular" => "🔌",
+        "Romplers" => "💽",
+        "Instrument Suites" => "🧰",
+        "Uncategorized" => "❓",
+        _ => return None,
+    })
 }
 
 impl LayoutSettings {
     pub fn from_rules(rules: &Rules) -> Self {
         let f = |v: &[crate::classify::CategoryDef]| v.iter().map(|c| FolderDef { name: c.name.clone(), number: c.number }).collect();
         LayoutSettings {
-            mode: Mode::Category,
+            mode: Mode::Hybrid,
             numbered: true,
             effect_categories: f(&rules.categories.effect_categories),
             generator_categories: f(&rules.categories.generator_categories),
@@ -58,6 +105,8 @@ impl LayoutSettings {
             subcategory_folders: false,
             include_empty: false,
             custom_paths: BTreeMap::new(),
+            icons: true,
+            keep_folders: default_keep(),
         }
     }
 
@@ -69,10 +118,14 @@ impl LayoutSettings {
     }
 
     fn label(&self, def: &FolderDef) -> String {
+        let name = match icon_for(&def.name).filter(|_| self.icons) {
+            Some(i) => format!("{i} {}", def.name),
+            None => def.name.clone(),
+        };
         if self.numbered {
-            format!("{:02} - {}", def.number, def.name)
+            format!("{:02} - {name}", def.number)
         } else {
-            def.name.clone()
+            name
         }
     }
 
@@ -237,9 +290,14 @@ pub fn build_plan(inv: &Inventory, cls: &[Classification], layout: &LayoutSettin
     let mut after = TreeNode { name: "Plugin database".into(), ..Default::default() };
     let mut stats = PlanStats { total: inv.entries.len(), ..Default::default() };
 
-    // Process in a stable order so repeated runs give the same answer.
+    // Loose companions: a thumbnail or .nfo whose preset sits in another folder (FL Studio
+    // users end up with these after moving things by hand). They follow their preset.
+    let follow = companion_targets(inv);
+    let mut placed: HashMap<String, (String, String)> = HashMap::new();
+
+    // Process in a stable order so repeated runs give the same answer. Companions go last.
     let mut entries: Vec<&Entry> = inv.entries.iter().collect();
-    entries.sort_by(|a, b| a.id.cmp(&b.id));
+    entries.sort_by(|a, b| (follow.contains_key(&a.id), &a.id).cmp(&(follow.contains_key(&b.id), &b.id)));
 
     for e in entries {
         let c = by_id.get(e.id.as_str()).copied();
@@ -265,6 +323,29 @@ pub fn build_plan(inv: &Inventory, cls: &[Classification], layout: &LayoutSettin
             continue;
         }
 
+        // Folders the user asked to keep (like ⭐ FAVORITES) stay exactly as they are.
+        let top = e.rel_dir.split('/').nth(1);
+        if top.is_some_and(|t| crate::classify::is_kept_folder(&layout.keep_folders, t)) {
+            for f in &e.files {
+                taken.insert(f.rel_path.to_lowercase());
+            }
+            stats.unchanged += 1;
+            placed.insert(e.id.clone(), (e.rel_dir.clone(), e.stem.clone()));
+            after.insert(&e.rel_dir.split('/').collect::<Vec<_>>(), e.stem.clone());
+            items.push(PlanItem {
+                entry_id: e.id.clone(),
+                kind: e.kind,
+                name: e.stem.clone(),
+                from_dir: e.rel_dir.clone(),
+                to_dir: e.rel_dir.clone(),
+                new_stem: e.stem.clone(),
+                files: e.files.iter().map(|f| FileMove { from: f.rel_path.clone(), to: f.rel_path.clone() }).collect(),
+                status: ItemStatus::Unchanged,
+                category,
+                note: Some(format!("Stays in your \"{}\" folder.", top.unwrap_or_default())),
+            });
+            continue;
+        }
         let cat_folder = layout.category_folder(e.kind, category.as_deref());
         let maker = c.and_then(|c| c.manufacturer.clone()).unwrap_or_else(|| layout.unknown_manufacturer.clone());
         let mut raw = match layout.mode {
@@ -288,12 +369,18 @@ pub fn build_plan(inv: &Inventory, cls: &[Classification], layout: &LayoutSettin
                 warnings.push(w);
             }
         }
-        let to_dir = std::iter::once(e.kind.folder().to_string()).chain(segs).collect::<Vec<_>>().join("/");
+        let mut to_dir = std::iter::once(e.kind.folder().to_string()).chain(segs).collect::<Vec<_>>().join("/");
 
-        let wanted_stem = match c {
+        let mut wanted_stem = match c {
             Some(c) if layout.strip_prefixes && c.prefix.is_some() => c.display_name.clone(),
             _ => e.stem.clone(),
         };
+        let mut follows = false;
+        if let Some((dir, stem)) = follow.get(&e.id).and_then(|t| placed.get(t)) {
+            to_dir = dir.clone();
+            wanted_stem = stem.clone();
+            follows = true;
+        }
         let (wanted_stem, _) = sanitize_segment(&wanted_stem);
 
         // Find a free name in the destination folder. Never overwrite.
@@ -316,7 +403,10 @@ pub fn build_plan(inv: &Inventory, cls: &[Classification], layout: &LayoutSettin
         }
         if note.is_some() {
             stats.conflicts += 1;
+        } else if follows {
+            note = Some("These files belong to a preset in another folder. They move next to it.".into());
         }
+        placed.insert(e.id.clone(), (to_dir.clone(), new_stem.clone()));
 
         let files: Vec<FileMove> = e
             .files
@@ -408,6 +498,27 @@ pub fn build_plan(inv: &Inventory, cls: &[Classification], layout: &LayoutSettin
     let tree_bytes = inv.entries.iter().map(|e| e.total_size).sum::<u64>() + inv.loose_files.iter().map(|l| l.file.size).sum::<u64>();
     blockers.dedup();
     Plan { root: inv.root.clone(), items, kept_files, empty_folders, warnings, blockers, before, after, stats, tree_bytes }
+}
+
+/// Entries with no preset whose name matches exactly one preset entry of the same kind
+/// that lacks those file types. Maps companion id -> preset id.
+fn companion_targets(inv: &Inventory) -> HashMap<String, String> {
+    let ext = |e: &Entry| -> HashSet<String> { e.files.iter().map(|f| split_name(f.rel_path.rsplit('/').next().unwrap_or("")).1.to_lowercase()).collect() };
+    let mut by_stem: HashMap<(Kind, String), Vec<&Entry>> = HashMap::new();
+    for e in inv.entries.iter().filter(|e| e.has_preset) {
+        by_stem.entry((e.kind, e.stem.to_lowercase())).or_default().push(e);
+    }
+    let mut out = HashMap::new();
+    for e in inv.entries.iter().filter(|e| !e.has_preset) {
+        if let Some(v) = by_stem.get(&(e.kind, e.stem.to_lowercase())) {
+            let mine = ext(e);
+            let fits: Vec<&&Entry> = v.iter().filter(|t| ext(t).is_disjoint(&mine)).collect();
+            if fits.len() == 1 {
+                out.insert(e.id.clone(), fits[0].id.clone());
+            }
+        }
+    }
+    out
 }
 
 fn strip_blank(n: &mut TreeNode) {

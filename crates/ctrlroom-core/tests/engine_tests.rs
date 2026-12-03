@@ -27,9 +27,14 @@ fn fixture(extra: usize) -> Fixture {
     Fixture { _tmp: tmp, db, data }
 }
 
+/// Most tests use the plain layout: category folders only, no icons.
 fn engine_with(f: &Fixture, host: FakeHost) -> Engine {
     let mut e = Engine::open(AppPaths::at(f.data.clone()), Box::new(host)).unwrap();
     e.set_db_path(&f.db).unwrap();
+    let mut l = e.layout();
+    l.mode = Mode::Category;
+    l.icons = false;
+    e.set_layout(l).unwrap();
     e.scan().unwrap();
     e
 }
@@ -567,4 +572,76 @@ fn collections_and_profiles() {
     assert_eq!(item(&lib, "VOX Xvox Pro").collections, vec![id]);
     e.store.save_profile("Mixing", &e.layout()).unwrap();
     assert_eq!(e.store.profiles().unwrap().len(), 1);
+}
+
+// ---------------------------------------------------------------- real world layouts
+
+/// A small copy of a real FL Studio database: icon folders, maker sub folders,
+/// FL Studio's own auto folders, loose presets and a favorites folder.
+fn real_style_db(root: &Path) {
+    use ctrlroom_core::fst;
+    let put = |rel: &str, bytes: Vec<u8>| {
+        let p = root.join(rel);
+        fs::create_dir_all(p.parent().unwrap()).unwrap();
+        fs::write(p, bytes).unwrap();
+    };
+    let vst3 = |name: &str, vendor: &str| {
+        fst::build(name, Some(&format!("{vendor} {name}")), Some(&format!(r"C:\Program Files\Common Files\VST3\{vendor}\{name}.vst3")), Some(vendor))
+    };
+    put("Effects/⭐ FAVORITES/EQ Pro-Q 4.fst", vst3("Pro-Q 4", "FabFilter"));
+    put("Effects/🧱 COMP/FL Studio/Fruity Limiter.fst", fst::build("Fruity Limiter", None, None, None));
+    put("Effects/🧱 COMP/FL Studio/Fruity Limiter.nfo", b"Bitmap=Fruity Limiter.png\r\n".to_vec());
+    put("Effects/🔥 COLOR/Decapitator.fst", vst3("Decapitator", "Soundtoys"));
+    put("Effects/Fx-EQ/Manley ecliptic.fst", vst3("Manley ecliptic", "Manley Labs"));
+    put("Effects/Fx-Pitch Shift/H949 Harmonizer.fst", vst3("H949 Harmonizer", "Eventide"));
+    put("Generators/Instrument-Synth/Hillman.fst", vst3("Hillman", "Cherry Audio"));
+    fs::create_dir_all(root.join("Installed/Effects/VST3")).unwrap();
+    fs::create_dir_all(root.join("Installed/Generators/VST3")).unwrap();
+}
+
+#[test]
+fn real_style_layout_numbered_with_icons() {
+    let tmp = tempfile::tempdir().unwrap();
+    let db = tmp.path().join("Plugin database");
+    real_style_db(&db);
+    let mut e = Engine::open(AppPaths::at(tmp.path().join("data")), Box::new(FakeHost::default())).unwrap();
+    e.set_db_path(&db).unwrap();
+    e.scan().unwrap();
+    let lib = e.library().unwrap();
+
+    // Facts come from the .fst preset itself.
+    let pq = item(&lib, "EQ Pro-Q 4");
+    assert_eq!(pq.c.manufacturer.as_deref(), Some("FabFilter"));
+    assert_eq!(pq.c.format.as_deref(), Some("VST3"));
+    let fl = item(&lib, "Fruity Limiter");
+    assert_eq!(fl.c.manufacturer.as_deref(), Some("Image-Line"));
+    // The user's own folder wins over CtrlRoom's library.
+    assert_eq!(fl.c.category.as_deref(), Some("Dynamics"));
+    assert_eq!(item(&lib, "Decapitator").c.category.as_deref(), Some("Saturation"));
+    // FL Studio's auto folders still help when nothing better is known.
+    assert_eq!(item(&lib, "Manley ecliptic").c.category.as_deref(), Some("EQ"));
+    // CtrlRoom's library beats an auto folder.
+    assert_eq!(item(&lib, "H949 Harmonizer").c.category.as_deref(), Some("Creative FX"));
+    assert_eq!(item(&lib, "Hillman").c.category.as_deref(), Some("Synthesizers"));
+
+    let plan = e.plan().unwrap();
+    assert!(plan.blockers.is_empty(), "{:?}", plan.blockers);
+    let get = |stem: &str| plan.items.iter().find(|i| i.name == stem).unwrap();
+    // Default: numbered folders with icons, makers inside.
+    assert_eq!(get("Fruity Limiter").to_dir, "Effects/02 - 🧱 Dynamics/Image-Line");
+    assert_eq!(get("Decapitator").to_dir, "Effects/03 - 🔥 Saturation/Soundtoys");
+    assert_eq!(get("Hillman").to_dir, "Generators/01 - 🎹 Synthesizers/Cherry Audio");
+    // The favorites folder is left alone.
+    assert_eq!(get("EQ Pro-Q 4").to_dir, "Effects/⭐ FAVORITES");
+    assert_eq!(get("EQ Pro-Q 4").status, ItemStatus::Unchanged);
+    // Companion files move with their preset.
+    assert!(get("Fruity Limiter").files.iter().all(|m| m.to.starts_with("Effects/02 - 🧱 Dynamics/Image-Line/")));
+
+    // After applying, the same scan gives an empty plan (icons and numbers are read back).
+    e.apply(&Faults::default()).unwrap();
+    assert!(db.join("Effects/02 - 🧱 Dynamics/Image-Line/Fruity Limiter.fst").exists());
+    assert!(db.join("Effects/⭐ FAVORITES/EQ Pro-Q 4.fst").exists());
+    e.scan().unwrap();
+    let again = e.plan().unwrap();
+    assert!(!again.has_changes(), "{:?}", again.items.iter().filter(|i| i.status != ItemStatus::Unchanged).map(|i| &i.name).collect::<Vec<_>>());
 }

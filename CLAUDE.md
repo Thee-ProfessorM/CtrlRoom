@@ -29,7 +29,9 @@ Stack: Tauri 2, React, TypeScript, Rust, SQLite, Tailwind 4, Lucide icons, NSIS 
 - Default location: `%USERPROFILE%\Documents\Image-Line\FL Studio\Presets\Plugin database`. The User data folder can be moved (F10 > File settings) and Documents can be redirected by OneDrive.
 - `Effects/` and `Generators/` hold favorites (`.fst` preset, optional `.nfo`, optional `.png`/`.bmp` thumbnail). Users may create sub folders. The manual says it is a normal folder you can reorganize with any file manager.
 - `Installed/<Effects|Generators>/<VST|VST3|CLAP|Fruity|New>/<name>.nfo` lists installed plugins. Keys include `ps_name`, `ps_file_vendorname_0`, `ps_file_type_0`. `New` duplicates other folders. `VerifiedIDs.nfo` is not a plugin.
-- Still to verify on the user's PC: exact `.nfo` keys in Effects/Generators entries, thumbnail naming, and that the plugin picker and menus show sub folders after restart.
+- Verified on the user's PC (2026-12-03, read only): `.nfo` files in Effects/Generators only hold `Bitmap=<name>.png`. Real metadata is in the `.fst`: event 201 internal name (UTF-16, "Fruity Wrapper" for third party), 203 display name, 213 wrapper data with `u32 id + u64 len + UTF-8` fields 0x36 plugin name, 0x37 plugin path, 0x38 vendor. FL 25 files add events of unknown size, so `fst.rs` falls back to scanning. See `crates/ctrlroom-core/src/fst.rs`.
+- FL Studio makes its own folders from the plugin type: `Fx`, `Fx-EQ`, `Fx-Dynamics-EQ`, `Instrument-Synth`, `New`. They are hints, not user choices.
+- Still to verify: that the plugin picker and menus show sub folders after restart.
 
 ## User's own conventions
 
@@ -37,7 +39,9 @@ Their favorites use CATEGORY prefixes: COMP, DELAY, EQ, FX, LIMITER, MASTER, REV
 
 ## Organization
 
-- Modes: Category (default), Manufacturer, Hybrid (category/maker), Custom.
+- Modes: Category, Manufacturer, Hybrid (category/maker, the default since 0.1.1 because the user chose numbered folders with icons and makers inside), Custom.
+- Folder names: `01 - 🎛️ EQ` (numbers and icons, both optional). Folders named FAVORITES (any icon) are kept as they are (`keep_folders`).
+- Classification order: user correction > name prefix > user's own folder (icons and numbers ignored) > bundled rule > FL auto folder > keyword. A copy of a plugin the user already filed borrows that category.
 - Default effect folders `01 - EQ` ... `15 - Channel Strips`, `99 - Uncategorized`. Generator folders `01 - Synthesizers` ... `10 - Instrument Suites`. Only non-empty folders unless the user asks.
 - Subcategories are tags by default, optional sub folders.
 - User corrections are stored by entry id and always win, across rescans and mode changes.

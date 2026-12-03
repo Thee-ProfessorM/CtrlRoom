@@ -85,6 +85,8 @@ pub struct Rules {
     pub categories: CategoryRules,
     pub plugins: Vec<PluginRule>,
     pub default_favorites: HashSet<String>,
+    /// Top level folders that are never treated as categories (and never moved).
+    pub keep_folders: Vec<String>,
 }
 
 impl Rules {
@@ -96,6 +98,7 @@ impl Rules {
             categories,
             plugins: plugins.plugins,
             default_favorites: favs.favorites.iter().map(|f| normalize_name(f)).collect(),
+            keep_folders: vec!["FAVORITES".into()],
         })
     }
 
@@ -134,16 +137,55 @@ impl Rules {
 
     /// Match a free-text folder or category name to a known category for this kind.
     pub fn category_from_label(&self, kind: Kind, label: &str) -> Option<String> {
-        let clean = strip_numbering(label).to_lowercase();
-        let clean = clean.trim();
-        if clean.is_empty() {
-            return None;
-        }
-        self.categories_for(kind)
-            .iter()
-            .find(|c| c.name.to_lowercase() == clean || c.aliases.iter().any(|a| a == clean))
-            .map(|c| c.name.clone())
+        let clean = clean_label(label).to_lowercase();
+        let find = |t: &str| {
+            let t = t.trim();
+            if t.is_empty() {
+                return None;
+            }
+            self.categories_for(kind)
+                .iter()
+                .find(|c| c.name.to_lowercase() == t || c.aliases.iter().any(|a| a == t))
+                .map(|c| c.name.clone())
+        };
+        // "FX (Creative)" -> try the whole label, then without the brackets.
+        find(&clean).or_else(|| clean.split_once('(').and_then(|(head, _)| find(head)))
     }
+
+    /// Is this a known plugin maker (used to tell maker folders from category folders)?
+    pub fn is_known_vendor(&self, label: &str) -> bool {
+        let n = normalize_name(label);
+        !n.is_empty()
+            && (self.categories.vendor_aliases.iter().any(|(k, v)| normalize_name(k) == n || normalize_name(v) == n)
+                || self.plugins.iter().any(|r| r.manufacturer.as_deref().is_some_and(|m| normalize_name(m) == n)))
+    }
+}
+
+/// Folder label without numbering or icons: "01 - 🎛️ EQ" -> "EQ", "⭐ FAVORITES" -> "FAVORITES".
+pub fn clean_label(s: &str) -> String {
+    let mut t = s.trim();
+    for _ in 0..3 {
+        t = t.trim_matches(|c: char| !c.is_alphanumeric() && c != '(' && c != ')');
+        t = strip_numbering(t);
+    }
+    t.trim().to_string()
+}
+
+/// Folders FL Studio makes by itself from the plugin's own type ("Fx-EQ", "Instrument-Synth", "New").
+pub fn is_fl_auto_folder(label: &str) -> bool {
+    let l = label.trim().to_lowercase();
+    matches!(l.as_str(), "fx" | "instrument" | "new") || l.starts_with("fx-") || l.starts_with("instrument-")
+}
+
+/// Category hint from an FL auto folder: the first part FL listed that CtrlRoom knows.
+pub fn category_from_auto_folder(rules: &Rules, kind: Kind, label: &str) -> Option<String> {
+    label.split('-').skip(1).find_map(|part| rules.category_from_label(kind, part))
+}
+
+/// Is this top level folder one the user asked CtrlRoom to leave alone?
+pub fn is_kept_folder(keep: &[String], label: &str) -> bool {
+    let c = clean_label(label);
+    keep.iter().any(|k| clean_label(k).eq_ignore_ascii_case(&c))
 }
 
 /// "04 - Reverb" -> "Reverb", "04 Reverb" -> "Reverb", "Reverb" -> "Reverb".
@@ -203,6 +245,8 @@ pub fn split_prefix<'a>(rules: &Rules, name: &'a str) -> (Option<String>, &'a st
 }
 
 pub struct InstalledIndex<'a> {
+    /// Normalized maker names seen in FL Studio's scan data and in presets.
+    pub vendors: HashSet<String>,
     by_name: HashMap<String, Vec<&'a InstalledPlugin>>,
     names: Vec<(String, &'a InstalledPlugin)>,
 }
@@ -220,7 +264,8 @@ impl<'a> InstalledIndex<'a> {
             names.push((n, p));
         }
         names.sort_by_key(|n| std::cmp::Reverse(n.0.len()));
-        InstalledIndex { by_name, names }
+        let vendors = list.iter().filter_map(|p| p.vendor.as_deref()).map(normalize_name).filter(|v| !v.is_empty()).collect();
+        InstalledIndex { vendors, by_name, names }
     }
 
     /// Find the installed plugin this entry most likely refers to.
@@ -298,8 +343,34 @@ fn match_keyword<'r>(rules: &'r Rules, kind: Kind, name: &str) -> Option<&'r Key
 
 /// Classify every entry. `overrides` are keyed by entry id and always win.
 pub fn classify_all(rules: &Rules, inv: &Inventory, overrides: &HashMap<String, Override>) -> Vec<Classification> {
-    let idx = InstalledIndex::new(&inv.installed);
-    inv.entries.iter().map(|e| classify(rules, &idx, e, overrides.get(&e.id))).collect()
+    let mut idx = InstalledIndex::new(&inv.installed);
+    idx.vendors.extend(inv.entries.iter().filter_map(|e| e.fst.as_ref()?.vendor.as_deref()).map(normalize_name).filter(|v| !v.is_empty()));
+    let mut out: Vec<Classification> = inv.entries.iter().map(|e| classify(rules, &idx, e, overrides.get(&e.id))).collect();
+    borrow_from_copies(&mut out);
+    out
+}
+
+/// When the same plugin sits in more than one place and the user already filed one copy,
+/// use that for copies CtrlRoom could not place (or only guessed).
+fn borrow_from_copies(cls: &mut [Classification]) {
+    let strong = |c: &Classification| matches!(c.category_source, Source::UserOverride | Source::UserPrefix) || (c.category_source == Source::ExistingFolder && c.confidence >= 0.85);
+    let mut filed: HashMap<(Kind, String), (String, Option<String>)> = HashMap::new();
+    for c in cls.iter().filter(|c| strong(c) && c.category.is_some()) {
+        filed.entry((c.kind, c.plugin_key.clone())).or_insert((c.category.clone().unwrap(), c.subcategory.clone()));
+    }
+    for c in cls.iter_mut() {
+        let weak = c.category.is_none() || matches!(c.category_source, Source::Keyword) || (c.category_source == Source::ExistingFolder && c.confidence < 0.85);
+        if !weak || c.overridden {
+            continue;
+        }
+        if let Some((cat, sub)) = filed.get(&(c.kind, c.plugin_key.clone())) {
+            c.reasons.push(format!("You filed another copy under {cat}"));
+            c.category = Some(cat.clone());
+            c.subcategory = sub.clone();
+            c.category_source = Source::ExistingFolder;
+            c.confidence = 0.8;
+        }
+    }
 }
 
 pub fn classify(rules: &Rules, idx: &InstalledIndex, e: &Entry, ov: Option<&Override>) -> Classification {
@@ -307,10 +378,11 @@ pub fn classify(rules: &Rules, idx: &InstalledIndex, e: &Entry, ov: Option<&Over
     let (prefix, rest) = split_prefix(rules, &e.stem);
     let display_name = rest.to_string();
     let nfo_name = nfo::name(&e.nfo).map(str::to_string);
+    let fst = e.fst.as_ref();
     let mut names = vec![display_name.clone()];
-    if let Some(n) = &nfo_name {
-        if !names.contains(n) {
-            names.push(n.clone());
+    for n in [nfo_name.clone(), fst.and_then(|f| f.plugin_name.clone()), fst.and_then(|f| f.display.clone())].into_iter().flatten() {
+        if !names.contains(&n) {
+            names.push(n);
         }
     }
     let installed = idx.find(e.kind, &names);
@@ -339,6 +411,21 @@ pub fn classify(rules: &Rules, idx: &InstalledIndex, e: &Entry, ov: Option<&Over
             }
         }
     }
+    // Folders the user made: deepest first, skipping the Effects/Generators level.
+    // The user's own sorting beats CtrlRoom's library. FL Studio's auto folders do not.
+    let parts: Vec<&str> = e.rel_dir.split('/').skip(1).collect();
+    let in_auto = parts.first().is_some_and(|p| is_fl_auto_folder(p));
+    if category.is_none() && !in_auto {
+        for part in parts.iter().rev() {
+            if let Some(c) = rules.category_from_label(e.kind, part) {
+                reasons.push(format!("You put it in a folder named \"{}\"", clean_label(part)));
+                category = Some(c);
+                category_source = Source::ExistingFolder;
+                confidence = 0.85;
+                break;
+            }
+        }
+    }
     if let Some(r) = rule {
         if category.is_none() {
             category = Some(r.category.clone());
@@ -354,17 +441,12 @@ pub fn classify(rules: &Rules, idx: &InstalledIndex, e: &Entry, ov: Option<&Over
             reasons.push(format!("Known plugin \"{}\" agrees", r.name));
         }
     }
-    if category.is_none() {
-        // Existing folder names, deepest first, skipping the Effects/Generators level.
-        let parts: Vec<&str> = e.rel_dir.split('/').skip(1).collect();
-        for part in parts.iter().rev() {
-            if let Some(c) = rules.category_from_label(e.kind, part) {
-                reasons.push(format!("Already in a folder named \"{part}\""));
-                category = Some(c);
-                category_source = Source::ExistingFolder;
-                confidence = 0.7;
-                break;
-            }
+    if category.is_none() && in_auto {
+        if let Some(c) = parts.first().and_then(|p| category_from_auto_folder(rules, e.kind, p)) {
+            reasons.push(format!("FL Studio filed it under \"{}\"", parts[0]));
+            category = Some(c);
+            category_source = Source::ExistingFolder;
+            confidence = 0.65;
         }
     }
     if category.is_none() {
@@ -393,6 +475,9 @@ pub fn classify(rules: &Rules, idx: &InstalledIndex, e: &Entry, ov: Option<&Over
     if let Some(v) = installed.and_then(|p| p.vendor.as_deref()).filter(|v| !v.trim().is_empty()) {
         manufacturer = Some(rules.canonical_vendor(v));
         manufacturer_source = Source::InstalledMetadata;
+    } else if let Some(v) = fst.and_then(|f| f.vendor.as_deref()).filter(|v| !v.trim().is_empty()) {
+        manufacturer = Some(rules.canonical_vendor(v));
+        manufacturer_source = Source::EntryMetadata;
     } else if let Some(v) = nfo::vendor(&e.nfo) {
         manufacturer = Some(rules.canonical_vendor(v));
         manufacturer_source = Source::EntryMetadata;
@@ -402,7 +487,7 @@ pub fn classify(rules: &Rules, idx: &InstalledIndex, e: &Entry, ov: Option<&Over
     }
 
     let mut tags: Vec<String> = rule.map(|r| r.tags.clone()).unwrap_or_default();
-    let format = installed.and_then(|p| p.format.clone());
+    let format = installed.and_then(|p| p.format.clone()).or_else(|| fst.and_then(|f| f.format.clone()));
     let default_fav = rules.default_favorites.contains(&normalize_name(&e.stem));
 
     let mut c = Classification {

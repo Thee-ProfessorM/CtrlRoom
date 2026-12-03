@@ -1,159 +1,940 @@
 {
   "version": 1,
-  "uncategorized": { "name": "Uncategorized", "number": 99 },
+  "uncategorized": {
+    "name": "Uncategorized",
+    "number": 99
+  },
   "effect_categories": [
-    { "name": "EQ", "number": 1, "aliases": ["eq", "eqs", "equalizer", "equalizers", "equaliser", "filter", "filters"],
-      "subcategories": ["Parametric", "Graphic", "Dynamic", "Passive", "Analog", "Linear Phase", "Surgical", "Tone Shaping"] },
-    { "name": "Dynamics", "number": 2, "aliases": ["dynamics", "dyn", "comp", "comps", "compressor", "compressors", "compression", "gate", "gates"],
-      "subcategories": ["FET", "Optical", "VCA", "Vari-Mu", "Multiband", "Digital", "Compressor", "Transient Shaping", "Gate", "Expander", "De-esser", "Limiter"] },
-    { "name": "Saturation", "number": 3, "aliases": ["saturation", "sat", "distortion", "dist", "drive", "tape", "tube"],
-      "subcategories": ["Tape", "Tube", "Transformer", "Console", "Distortion", "Clipping", "Exciter", "Bitcrushing"] },
-    { "name": "Reverb", "number": 4, "aliases": ["reverb", "reverbs", "verb", "verbs", "space"],
-      "subcategories": ["Plate", "Hall", "Room", "Chamber", "Spring", "Convolution", "Algorithmic", "Shimmer"] },
-    { "name": "Delay", "number": 5, "aliases": ["delay", "delays", "echo", "dly"],
-      "subcategories": ["Tape", "Analog", "Digital", "Ping-pong", "Multitap"] },
-    { "name": "Modulation", "number": 6, "aliases": ["modulation", "mod", "chorus", "flanger", "phaser"],
-      "subcategories": ["Chorus", "Flanger", "Phaser", "Tremolo", "Vibrato", "Rotary", "Ensemble"] },
-    { "name": "Pitch Correction", "number": 7, "aliases": ["pitch", "pitch correction", "tune", "autotune", "tuning"],
-      "subcategories": ["Automatic", "Graphical", "Formant", "Harmonizer"] },
-    { "name": "Stereo Imaging", "number": 8, "aliases": ["stereo", "imaging", "stereo imaging", "imager", "width"],
-      "subcategories": ["Widener", "Mid-Side", "Panner"] },
-    { "name": "Mastering", "number": 9, "aliases": ["mastering", "master", "limiter", "limiters", "limit"],
-      "subcategories": ["Limiter", "Suite", "Maximizer", "Reference"] },
-    { "name": "Creative FX", "number": 10, "aliases": ["fx", "creative", "creative fx", "sound design", "lofi", "lo-fi", "multi fx"],
-      "subcategories": ["Texture", "Lo-fi", "Glitch", "Multi-effect", "Filter FX", "Granular"] },
-    { "name": "Restoration", "number": 11, "aliases": ["restoration", "repair", "denoise", "noise reduction", "rx"],
-      "subcategories": ["Audio Repair", "Denoise", "De-click", "De-reverb"] },
-    { "name": "Metering", "number": 12, "aliases": ["metering", "meter", "meters", "analyzer", "analysis", "scope"],
-      "subcategories": ["Loudness", "Spectrum", "Phase", "Tuner"] },
-    { "name": "Utility", "number": 13, "aliases": ["utility", "utilities", "tools", "tool", "gain", "routing", "misc"],
-      "subcategories": ["Gain", "Routing", "MIDI", "Host", "Tool"] },
-    { "name": "Vocal Processing", "number": 14, "aliases": ["vocal", "vocals", "vox", "voice", "vocal processing"],
-      "subcategories": ["Vocal Chain", "De-esser", "Doubler", "Vocal Rider"] },
-    { "name": "Channel Strips", "number": 15, "aliases": ["strip", "strips", "channel strip", "channel strips", "console"],
-      "subcategories": ["Console", "Channel Strip", "Mix Rack"] }
+    {
+      "name": "EQ",
+      "number": 1,
+      "aliases": [
+        "eq",
+        "eqs",
+        "equalizer",
+        "equalizers",
+        "equaliser",
+        "filter",
+        "filters"
+      ],
+      "subcategories": [
+        "Parametric",
+        "Graphic",
+        "Dynamic",
+        "Passive",
+        "Analog",
+        "Linear Phase",
+        "Surgical",
+        "Tone Shaping"
+      ]
+    },
+    {
+      "name": "Dynamics",
+      "number": 2,
+      "aliases": [
+        "dynamics",
+        "dyn",
+        "comp",
+        "comps",
+        "compressor",
+        "compressors",
+        "compression",
+        "gate",
+        "gates"
+      ],
+      "subcategories": [
+        "FET",
+        "Optical",
+        "VCA",
+        "Vari-Mu",
+        "Multiband",
+        "Digital",
+        "Compressor",
+        "Transient Shaping",
+        "Gate",
+        "Expander",
+        "De-esser",
+        "Limiter"
+      ]
+    },
+    {
+      "name": "Saturation",
+      "number": 3,
+      "aliases": [
+        "saturation",
+        "sat",
+        "distortion",
+        "dist",
+        "drive",
+        "tape",
+        "tube",
+        "color",
+        "colour"
+      ],
+      "subcategories": [
+        "Tape",
+        "Tube",
+        "Transformer",
+        "Console",
+        "Distortion",
+        "Clipping",
+        "Exciter",
+        "Bitcrushing"
+      ]
+    },
+    {
+      "name": "Reverb",
+      "number": 4,
+      "aliases": [
+        "reverb",
+        "reverbs",
+        "verb",
+        "verbs",
+        "space"
+      ],
+      "subcategories": [
+        "Plate",
+        "Hall",
+        "Room",
+        "Chamber",
+        "Spring",
+        "Convolution",
+        "Algorithmic",
+        "Shimmer"
+      ]
+    },
+    {
+      "name": "Delay",
+      "number": 5,
+      "aliases": [
+        "delay",
+        "delays",
+        "echo",
+        "dly"
+      ],
+      "subcategories": [
+        "Tape",
+        "Analog",
+        "Digital",
+        "Ping-pong",
+        "Multitap"
+      ]
+    },
+    {
+      "name": "Modulation",
+      "number": 6,
+      "aliases": [
+        "modulation",
+        "mod",
+        "chorus",
+        "flanger",
+        "phaser"
+      ],
+      "subcategories": [
+        "Chorus",
+        "Flanger",
+        "Phaser",
+        "Tremolo",
+        "Vibrato",
+        "Rotary",
+        "Ensemble"
+      ]
+    },
+    {
+      "name": "Pitch Correction",
+      "number": 7,
+      "aliases": [
+        "pitch",
+        "pitch correction",
+        "tune",
+        "autotune",
+        "tuning",
+        "pitch shift",
+        "pitch shifting",
+        "harmonizer"
+      ],
+      "subcategories": [
+        "Automatic",
+        "Graphical",
+        "Formant",
+        "Harmonizer"
+      ]
+    },
+    {
+      "name": "Stereo Imaging",
+      "number": 8,
+      "aliases": [
+        "stereo",
+        "imaging",
+        "stereo imaging",
+        "imager",
+        "width"
+      ],
+      "subcategories": [
+        "Widener",
+        "Mid-Side",
+        "Panner"
+      ]
+    },
+    {
+      "name": "Mastering",
+      "number": 9,
+      "aliases": [
+        "mastering",
+        "master",
+        "limiter",
+        "limiters",
+        "limit"
+      ],
+      "subcategories": [
+        "Limiter",
+        "Suite",
+        "Maximizer",
+        "Reference"
+      ]
+    },
+    {
+      "name": "Creative FX",
+      "number": 10,
+      "aliases": [
+        "fx",
+        "creative",
+        "creative fx",
+        "sound design",
+        "lofi",
+        "lo-fi",
+        "multi fx"
+      ],
+      "subcategories": [
+        "Texture",
+        "Lo-fi",
+        "Glitch",
+        "Multi-effect",
+        "Filter FX",
+        "Granular"
+      ]
+    },
+    {
+      "name": "Restoration",
+      "number": 11,
+      "aliases": [
+        "restoration",
+        "repair",
+        "denoise",
+        "noise reduction",
+        "rx"
+      ],
+      "subcategories": [
+        "Audio Repair",
+        "Denoise",
+        "De-click",
+        "De-reverb"
+      ]
+    },
+    {
+      "name": "Metering",
+      "number": 12,
+      "aliases": [
+        "metering",
+        "meter",
+        "meters",
+        "analyzer",
+        "analysis",
+        "scope"
+      ],
+      "subcategories": [
+        "Loudness",
+        "Spectrum",
+        "Phase",
+        "Tuner"
+      ]
+    },
+    {
+      "name": "Utility",
+      "number": 13,
+      "aliases": [
+        "utility",
+        "utilities",
+        "tools",
+        "tool",
+        "gain",
+        "routing",
+        "misc",
+        "visual"
+      ],
+      "subcategories": [
+        "Gain",
+        "Routing",
+        "MIDI",
+        "Host",
+        "Tool"
+      ]
+    },
+    {
+      "name": "Vocal Processing",
+      "number": 14,
+      "aliases": [
+        "vocal",
+        "vocals",
+        "vox",
+        "voice",
+        "vocal processing"
+      ],
+      "subcategories": [
+        "Vocal Chain",
+        "De-esser",
+        "Doubler",
+        "Vocal Rider"
+      ]
+    },
+    {
+      "name": "Channel Strips",
+      "number": 15,
+      "aliases": [
+        "strip",
+        "strips",
+        "channel strip",
+        "channel strips",
+        "console"
+      ],
+      "subcategories": [
+        "Console",
+        "Channel Strip",
+        "Mix Rack"
+      ]
+    }
   ],
   "generator_categories": [
-    { "name": "Synthesizers", "number": 1, "aliases": ["synth", "synths", "synthesizer", "synthesizers", "synthesiser"],
-      "subcategories": ["Subtractive", "Wavetable", "FM", "Additive", "Granular", "Physical Modeling", "Hybrid", "Analog Emulation"] },
-    { "name": "Samplers", "number": 2, "aliases": ["sampler", "samplers", "sampling"],
-      "subcategories": ["Instrument Host", "Sampler", "Slicer"] },
-    { "name": "Keys and Pianos", "number": 3, "aliases": ["keys", "piano", "pianos", "keys and pianos", "organ", "ep"],
-      "subcategories": ["Sampled Keys", "Piano", "Electric Piano", "Organ"] },
-    { "name": "Drums and Percussion", "number": 4, "aliases": ["drums", "drum", "percussion", "beats", "drum machine", "drum machines"],
-      "subcategories": ["Drum Machine", "Acoustic Drums", "Percussion", "808"] },
-    { "name": "Bass", "number": 5, "aliases": ["bass", "basses", "808"], "subcategories": ["Synth Bass", "Electric Bass", "808"] },
-    { "name": "Guitars", "number": 6, "aliases": ["guitar", "guitars", "gtr"], "subcategories": ["Acoustic", "Electric"] },
-    { "name": "Orchestral", "number": 7, "aliases": ["orchestral", "orchestra", "strings", "brass", "woodwinds", "cinematic"],
-      "subcategories": ["Strings", "Brass", "Woodwinds", "Choir", "Full Orchestra"] },
-    { "name": "Modular", "number": 8, "aliases": ["modular"], "subcategories": ["Modular"] },
-    { "name": "Romplers", "number": 9, "aliases": ["rompler", "romplers", "workstation"], "subcategories": ["Rompler", "Workstation"] },
-    { "name": "Instrument Suites", "number": 10, "aliases": ["suite", "suites", "instrument suites"], "subcategories": ["Suite"] }
+    {
+      "name": "Synthesizers",
+      "number": 1,
+      "aliases": [
+        "synth",
+        "synths",
+        "synthesizer",
+        "synthesizers",
+        "synthesiser"
+      ],
+      "subcategories": [
+        "Subtractive",
+        "Wavetable",
+        "FM",
+        "Additive",
+        "Granular",
+        "Physical Modeling",
+        "Hybrid",
+        "Analog Emulation"
+      ]
+    },
+    {
+      "name": "Samplers",
+      "number": 2,
+      "aliases": [
+        "sampler",
+        "samplers",
+        "sampling"
+      ],
+      "subcategories": [
+        "Instrument Host",
+        "Sampler",
+        "Slicer"
+      ]
+    },
+    {
+      "name": "Keys and Pianos",
+      "number": 3,
+      "aliases": [
+        "keys",
+        "piano",
+        "pianos",
+        "keys and pianos",
+        "organ",
+        "ep"
+      ],
+      "subcategories": [
+        "Sampled Keys",
+        "Piano",
+        "Electric Piano",
+        "Organ"
+      ]
+    },
+    {
+      "name": "Drums and Percussion",
+      "number": 4,
+      "aliases": [
+        "drums",
+        "drum",
+        "percussion",
+        "beats",
+        "drum machine",
+        "drum machines"
+      ],
+      "subcategories": [
+        "Drum Machine",
+        "Acoustic Drums",
+        "Percussion",
+        "808"
+      ]
+    },
+    {
+      "name": "Bass",
+      "number": 5,
+      "aliases": [
+        "bass",
+        "basses",
+        "808"
+      ],
+      "subcategories": [
+        "Synth Bass",
+        "Electric Bass",
+        "808"
+      ]
+    },
+    {
+      "name": "Guitars",
+      "number": 6,
+      "aliases": [
+        "guitar",
+        "guitars",
+        "gtr"
+      ],
+      "subcategories": [
+        "Acoustic",
+        "Electric"
+      ]
+    },
+    {
+      "name": "Orchestral",
+      "number": 7,
+      "aliases": [
+        "orchestral",
+        "orchestra",
+        "strings",
+        "brass",
+        "woodwinds",
+        "cinematic"
+      ],
+      "subcategories": [
+        "Strings",
+        "Brass",
+        "Woodwinds",
+        "Choir",
+        "Full Orchestra"
+      ]
+    },
+    {
+      "name": "Modular",
+      "number": 8,
+      "aliases": [
+        "modular"
+      ],
+      "subcategories": [
+        "Modular"
+      ]
+    },
+    {
+      "name": "Romplers",
+      "number": 9,
+      "aliases": [
+        "rompler",
+        "romplers",
+        "workstation"
+      ],
+      "subcategories": [
+        "Rompler",
+        "Workstation"
+      ]
+    },
+    {
+      "name": "Instrument Suites",
+      "number": 10,
+      "aliases": [
+        "suite",
+        "suites",
+        "instrument suites"
+      ],
+      "subcategories": [
+        "Suite"
+      ]
+    },
+    {
+      "name": "Utility",
+      "number": 11,
+      "aliases": [
+        "utility",
+        "utilities",
+        "tools",
+        "controller",
+        "controllers",
+        "midi",
+        "misc"
+      ],
+      "subcategories": []
+    }
   ],
   "prefixes": {
-    "COMP": { "category": "Dynamics", "subcategory": "Compressor" },
-    "DYN": { "category": "Dynamics" },
-    "GATE": { "category": "Dynamics", "subcategory": "Gate" },
-    "DEESS": { "category": "Dynamics", "subcategory": "De-esser" },
-    "DELAY": { "category": "Delay" },
-    "DLY": { "category": "Delay" },
-    "EQ": { "category": "EQ" },
-    "FX": { "category": "Creative FX" },
-    "LIMITER": { "category": "Mastering", "subcategory": "Limiter" },
-    "MASTER": { "category": "Mastering", "subcategory": "Suite" },
-    "REVERB": { "category": "Reverb" },
-    "VERB": { "category": "Reverb" },
-    "STRIP": { "category": "Channel Strips", "subcategory": "Channel Strip" },
-    "VOX": { "category": "Vocal Processing" },
-    "VOCAL": { "category": "Vocal Processing" },
-    "SAT": { "category": "Saturation" },
-    "DIST": { "category": "Saturation", "subcategory": "Distortion" },
-    "MOD": { "category": "Modulation" },
-    "PITCH": { "category": "Pitch Correction" },
-    "TUNE": { "category": "Pitch Correction" },
-    "STEREO": { "category": "Stereo Imaging" },
-    "IMAGER": { "category": "Stereo Imaging" },
-    "METER": { "category": "Metering" },
-    "UTIL": { "category": "Utility" },
-    "SYNTH": { "category": "Synthesizers" },
-    "SAMPLER": { "category": "Samplers" },
-    "KEYS": { "category": "Keys and Pianos" },
-    "PIANO": { "category": "Keys and Pianos" },
-    "DRUMS": { "category": "Drums and Percussion" },
-    "BASS": { "category": "Bass" },
-    "GTR": { "category": "Guitars" },
-    "ORCH": { "category": "Orchestral" }
+    "COMP": {
+      "category": "Dynamics",
+      "subcategory": "Compressor"
+    },
+    "DYN": {
+      "category": "Dynamics"
+    },
+    "GATE": {
+      "category": "Dynamics",
+      "subcategory": "Gate"
+    },
+    "DEESS": {
+      "category": "Dynamics",
+      "subcategory": "De-esser"
+    },
+    "DELAY": {
+      "category": "Delay"
+    },
+    "DLY": {
+      "category": "Delay"
+    },
+    "EQ": {
+      "category": "EQ"
+    },
+    "FX": {
+      "category": "Creative FX"
+    },
+    "LIMITER": {
+      "category": "Mastering",
+      "subcategory": "Limiter"
+    },
+    "MASTER": {
+      "category": "Mastering",
+      "subcategory": "Suite"
+    },
+    "REVERB": {
+      "category": "Reverb"
+    },
+    "VERB": {
+      "category": "Reverb"
+    },
+    "STRIP": {
+      "category": "Channel Strips",
+      "subcategory": "Channel Strip"
+    },
+    "VOX": {
+      "category": "Vocal Processing"
+    },
+    "VOCAL": {
+      "category": "Vocal Processing"
+    },
+    "SAT": {
+      "category": "Saturation"
+    },
+    "DIST": {
+      "category": "Saturation",
+      "subcategory": "Distortion"
+    },
+    "MOD": {
+      "category": "Modulation"
+    },
+    "PITCH": {
+      "category": "Pitch Correction"
+    },
+    "TUNE": {
+      "category": "Pitch Correction"
+    },
+    "STEREO": {
+      "category": "Stereo Imaging"
+    },
+    "IMAGER": {
+      "category": "Stereo Imaging"
+    },
+    "METER": {
+      "category": "Metering"
+    },
+    "UTIL": {
+      "category": "Utility"
+    },
+    "SYNTH": {
+      "category": "Synthesizers"
+    },
+    "SAMPLER": {
+      "category": "Samplers"
+    },
+    "KEYS": {
+      "category": "Keys and Pianos"
+    },
+    "PIANO": {
+      "category": "Keys and Pianos"
+    },
+    "DRUMS": {
+      "category": "Drums and Percussion"
+    },
+    "BASS": {
+      "category": "Bass"
+    },
+    "GTR": {
+      "category": "Guitars"
+    },
+    "ORCH": {
+      "category": "Orchestral"
+    }
   },
   "keywords": [
-    { "word": "compressor", "category": "Dynamics", "subcategory": "Compressor" },
-    { "word": "comp", "category": "Dynamics", "subcategory": "Compressor", "match": "prefix" },
-    { "word": "fet", "category": "Dynamics", "subcategory": "FET" },
-    { "word": "opto", "category": "Dynamics", "subcategory": "Optical" },
-    { "word": "vca", "category": "Dynamics", "subcategory": "VCA" },
-    { "word": "varimu", "category": "Dynamics", "subcategory": "Vari-Mu" },
-    { "word": "multiband", "category": "Dynamics", "subcategory": "Multiband" },
-    { "word": "gate", "category": "Dynamics", "subcategory": "Gate" },
-    { "word": "expander", "category": "Dynamics", "subcategory": "Expander" },
-    { "word": "deesser", "category": "Dynamics", "subcategory": "De-esser" },
-    { "word": "transient", "category": "Dynamics", "subcategory": "Transient Shaping" },
-    { "word": "limiter", "category": "Mastering", "subcategory": "Limiter" },
-    { "word": "limit", "category": "Mastering", "subcategory": "Limiter", "match": "contains" },
-    { "word": "maximizer", "category": "Mastering", "subcategory": "Maximizer" },
-    { "word": "eq", "category": "EQ" },
-    { "word": "equalizer", "category": "EQ" },
-    { "word": "equaliser", "category": "EQ" },
-    { "word": "filter", "category": "EQ", "subcategory": "Tone Shaping" },
-    { "word": "verb", "category": "Reverb", "match": "contains" },
-    { "word": "plate", "category": "Reverb", "subcategory": "Plate" },
-    { "word": "hall", "category": "Reverb", "subcategory": "Hall" },
-    { "word": "room", "category": "Reverb", "subcategory": "Room" },
-    { "word": "spring", "category": "Reverb", "subcategory": "Spring" },
-    { "word": "convolution", "category": "Reverb", "subcategory": "Convolution" },
-    { "word": "shimmer", "category": "Reverb", "subcategory": "Shimmer" },
-    { "word": "delay", "category": "Delay", "match": "contains" },
-    { "word": "echo", "category": "Delay", "match": "contains" },
-    { "word": "pingpong", "category": "Delay", "subcategory": "Ping-pong", "match": "contains" },
-    { "word": "tape", "category": "Saturation", "subcategory": "Tape" },
-    { "word": "tube", "category": "Saturation", "subcategory": "Tube" },
-    { "word": "saturat", "category": "Saturation", "match": "contains" },
-    { "word": "distort", "category": "Saturation", "subcategory": "Distortion", "match": "contains" },
-    { "word": "clipper", "category": "Saturation", "subcategory": "Clipping" },
-    { "word": "exciter", "category": "Saturation", "subcategory": "Exciter" },
-    { "word": "bitcrush", "category": "Saturation", "subcategory": "Bitcrushing", "match": "contains" },
-    { "word": "chorus", "category": "Modulation", "subcategory": "Chorus", "match": "contains" },
-    { "word": "flanger", "category": "Modulation", "subcategory": "Flanger", "match": "contains" },
-    { "word": "phaser", "category": "Modulation", "subcategory": "Phaser", "match": "contains" },
-    { "word": "tremolo", "category": "Modulation", "subcategory": "Tremolo" },
-    { "word": "vibrato", "category": "Modulation", "subcategory": "Vibrato" },
-    { "word": "tune", "category": "Pitch Correction", "match": "prefix" },
-    { "word": "pitch", "category": "Pitch Correction" },
-    { "word": "stereo", "category": "Stereo Imaging" },
-    { "word": "imager", "category": "Stereo Imaging" },
-    { "word": "widener", "category": "Stereo Imaging", "subcategory": "Widener" },
-    { "word": "meter", "category": "Metering", "match": "suffix" },
-    { "word": "analyzer", "category": "Metering", "subcategory": "Spectrum" },
-    { "word": "scope", "category": "Metering", "match": "suffix" },
-    { "word": "loudness", "category": "Metering", "subcategory": "Loudness" },
-    { "word": "denoise", "category": "Restoration", "subcategory": "Denoise" },
-    { "word": "declick", "category": "Restoration", "subcategory": "De-click" },
-    { "word": "dereverb", "category": "Restoration", "subcategory": "De-reverb" },
-    { "word": "gain", "category": "Utility", "subcategory": "Gain" },
-    { "word": "vocal", "category": "Vocal Processing", "match": "prefix" },
-    { "word": "vox", "category": "Vocal Processing", "match": "contains" },
-    { "word": "doubler", "category": "Vocal Processing", "subcategory": "Doubler" },
-    { "word": "channel", "category": "Channel Strips", "subcategory": "Channel Strip" },
-    { "word": "strip", "category": "Channel Strips", "subcategory": "Channel Strip" },
-    { "word": "synth", "category": "Synthesizers", "match": "contains", "kind": "generator" },
-    { "word": "sampler", "category": "Samplers", "kind": "generator" },
-    { "word": "piano", "category": "Keys and Pianos", "match": "contains", "kind": "generator" },
-    { "word": "keys", "category": "Keys and Pianos", "kind": "generator" },
-    { "word": "organ", "category": "Keys and Pianos", "subcategory": "Organ", "kind": "generator" },
-    { "word": "drum", "category": "Drums and Percussion", "match": "prefix", "kind": "generator" },
-    { "word": "808", "category": "Drums and Percussion", "subcategory": "808", "match": "contains", "kind": "generator" },
-    { "word": "bass", "category": "Bass", "match": "prefix", "kind": "generator" },
-    { "word": "guitar", "category": "Guitars", "match": "prefix", "kind": "generator" },
-    { "word": "strings", "category": "Orchestral", "subcategory": "Strings", "kind": "generator" },
-    { "word": "orchestra", "category": "Orchestral", "match": "prefix", "kind": "generator" }
+    {
+      "word": "compressor",
+      "category": "Dynamics",
+      "subcategory": "Compressor"
+    },
+    {
+      "word": "comp",
+      "category": "Dynamics",
+      "subcategory": "Compressor",
+      "match": "prefix"
+    },
+    {
+      "word": "fet",
+      "category": "Dynamics",
+      "subcategory": "FET"
+    },
+    {
+      "word": "opto",
+      "category": "Dynamics",
+      "subcategory": "Optical"
+    },
+    {
+      "word": "vca",
+      "category": "Dynamics",
+      "subcategory": "VCA"
+    },
+    {
+      "word": "varimu",
+      "category": "Dynamics",
+      "subcategory": "Vari-Mu"
+    },
+    {
+      "word": "multiband",
+      "category": "Dynamics",
+      "subcategory": "Multiband"
+    },
+    {
+      "word": "gate",
+      "category": "Dynamics",
+      "subcategory": "Gate"
+    },
+    {
+      "word": "expander",
+      "category": "Dynamics",
+      "subcategory": "Expander"
+    },
+    {
+      "word": "deesser",
+      "category": "Dynamics",
+      "subcategory": "De-esser"
+    },
+    {
+      "word": "transient",
+      "category": "Dynamics",
+      "subcategory": "Transient Shaping"
+    },
+    {
+      "word": "limiter",
+      "category": "Mastering",
+      "subcategory": "Limiter"
+    },
+    {
+      "word": "limit",
+      "category": "Mastering",
+      "subcategory": "Limiter",
+      "match": "contains"
+    },
+    {
+      "word": "maximizer",
+      "category": "Mastering",
+      "subcategory": "Maximizer"
+    },
+    {
+      "word": "eq",
+      "category": "EQ"
+    },
+    {
+      "word": "equalizer",
+      "category": "EQ"
+    },
+    {
+      "word": "equaliser",
+      "category": "EQ"
+    },
+    {
+      "word": "filter",
+      "category": "EQ",
+      "subcategory": "Tone Shaping"
+    },
+    {
+      "word": "verb",
+      "category": "Reverb",
+      "match": "contains"
+    },
+    {
+      "word": "plate",
+      "category": "Reverb",
+      "subcategory": "Plate"
+    },
+    {
+      "word": "hall",
+      "category": "Reverb",
+      "subcategory": "Hall"
+    },
+    {
+      "word": "room",
+      "category": "Reverb",
+      "subcategory": "Room"
+    },
+    {
+      "word": "spring",
+      "category": "Reverb",
+      "subcategory": "Spring"
+    },
+    {
+      "word": "convolution",
+      "category": "Reverb",
+      "subcategory": "Convolution"
+    },
+    {
+      "word": "shimmer",
+      "category": "Reverb",
+      "subcategory": "Shimmer"
+    },
+    {
+      "word": "delay",
+      "category": "Delay",
+      "match": "contains"
+    },
+    {
+      "word": "echo",
+      "category": "Delay",
+      "match": "contains"
+    },
+    {
+      "word": "pingpong",
+      "category": "Delay",
+      "subcategory": "Ping-pong",
+      "match": "contains"
+    },
+    {
+      "word": "tape",
+      "category": "Saturation",
+      "subcategory": "Tape"
+    },
+    {
+      "word": "tube",
+      "category": "Saturation",
+      "subcategory": "Tube"
+    },
+    {
+      "word": "saturat",
+      "category": "Saturation",
+      "match": "contains"
+    },
+    {
+      "word": "distort",
+      "category": "Saturation",
+      "subcategory": "Distortion",
+      "match": "contains"
+    },
+    {
+      "word": "clipper",
+      "category": "Saturation",
+      "subcategory": "Clipping"
+    },
+    {
+      "word": "exciter",
+      "category": "Saturation",
+      "subcategory": "Exciter"
+    },
+    {
+      "word": "bitcrush",
+      "category": "Saturation",
+      "subcategory": "Bitcrushing",
+      "match": "contains"
+    },
+    {
+      "word": "chorus",
+      "category": "Modulation",
+      "subcategory": "Chorus",
+      "match": "contains"
+    },
+    {
+      "word": "flanger",
+      "category": "Modulation",
+      "subcategory": "Flanger",
+      "match": "contains"
+    },
+    {
+      "word": "phaser",
+      "category": "Modulation",
+      "subcategory": "Phaser",
+      "match": "contains"
+    },
+    {
+      "word": "tremolo",
+      "category": "Modulation",
+      "subcategory": "Tremolo"
+    },
+    {
+      "word": "vibrato",
+      "category": "Modulation",
+      "subcategory": "Vibrato"
+    },
+    {
+      "word": "tune",
+      "category": "Pitch Correction",
+      "match": "prefix"
+    },
+    {
+      "word": "pitch",
+      "category": "Pitch Correction"
+    },
+    {
+      "word": "stereo",
+      "category": "Stereo Imaging"
+    },
+    {
+      "word": "imager",
+      "category": "Stereo Imaging"
+    },
+    {
+      "word": "widener",
+      "category": "Stereo Imaging",
+      "subcategory": "Widener"
+    },
+    {
+      "word": "meter",
+      "category": "Metering",
+      "match": "suffix"
+    },
+    {
+      "word": "analyzer",
+      "category": "Metering",
+      "subcategory": "Spectrum"
+    },
+    {
+      "word": "scope",
+      "category": "Metering",
+      "match": "suffix"
+    },
+    {
+      "word": "loudness",
+      "category": "Metering",
+      "subcategory": "Loudness"
+    },
+    {
+      "word": "denoise",
+      "category": "Restoration",
+      "subcategory": "Denoise"
+    },
+    {
+      "word": "declick",
+      "category": "Restoration",
+      "subcategory": "De-click"
+    },
+    {
+      "word": "dereverb",
+      "category": "Restoration",
+      "subcategory": "De-reverb"
+    },
+    {
+      "word": "gain",
+      "category": "Utility",
+      "subcategory": "Gain"
+    },
+    {
+      "word": "vocal",
+      "category": "Vocal Processing",
+      "match": "prefix"
+    },
+    {
+      "word": "vox",
+      "category": "Vocal Processing",
+      "match": "contains"
+    },
+    {
+      "word": "doubler",
+      "category": "Vocal Processing",
+      "subcategory": "Doubler"
+    },
+    {
+      "word": "channel",
+      "category": "Channel Strips",
+      "subcategory": "Channel Strip"
+    },
+    {
+      "word": "strip",
+      "category": "Channel Strips",
+      "subcategory": "Channel Strip"
+    },
+    {
+      "word": "synth",
+      "category": "Synthesizers",
+      "match": "contains",
+      "kind": "generator"
+    },
+    {
+      "word": "sampler",
+      "category": "Samplers",
+      "kind": "generator"
+    },
+    {
+      "word": "piano",
+      "category": "Keys and Pianos",
+      "match": "contains",
+      "kind": "generator"
+    },
+    {
+      "word": "keys",
+      "category": "Keys and Pianos",
+      "kind": "generator"
+    },
+    {
+      "word": "organ",
+      "category": "Keys and Pianos",
+      "subcategory": "Organ",
+      "kind": "generator"
+    },
+    {
+      "word": "drum",
+      "category": "Drums and Percussion",
+      "match": "prefix",
+      "kind": "generator"
+    },
+    {
+      "word": "808",
+      "category": "Drums and Percussion",
+      "subcategory": "808",
+      "match": "contains",
+      "kind": "generator"
+    },
+    {
+      "word": "bass",
+      "category": "Bass",
+      "match": "prefix",
+      "kind": "generator"
+    },
+    {
+      "word": "guitar",
+      "category": "Guitars",
+      "match": "prefix",
+      "kind": "generator"
+    },
+    {
+      "word": "strings",
+      "category": "Orchestral",
+      "subcategory": "Strings",
+      "kind": "generator"
+    },
+    {
+      "word": "orchestra",
+      "category": "Orchestral",
+      "match": "prefix",
+      "kind": "generator"
+    }
   ],
   "vendor_aliases": {
     "fabfilter": "FabFilter",

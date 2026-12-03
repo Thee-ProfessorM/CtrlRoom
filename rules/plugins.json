@@ -2759,6 +2759,220 @@
    "category": "Instrument Suites",
    "manufacturer": "Native Instruments",
    "subcategory": "Suite"
+  },
+  {
+   "patterns": [
+    "thegodparticle"
+   ],
+   "name": "The God Particle",
+   "manufacturer": "Cradle",
+   "kind": "effect",
+   "category": "Mastering",
+   "tags": []
+  },
+  {
+   "patterns": [
+    "looperator"
+   ],
+   "name": "Looperator",
+   "manufacturer": "Sugar Bytes",
+   "kind": "effect",
+   "category": "Creative FX",
+   "tags": [
+    "glitch"
+   ]
+  },
+  {
+   "patterns": [
+    "autokey"
+   ],
+   "name": "Auto-Key",
+   "manufacturer": "Antares",
+   "kind": "effect",
+   "category": "Utility",
+   "tags": [
+    "key detection"
+   ]
+  },
+  {
+   "patterns": [
+    "brusfri"
+   ],
+   "name": "Brusfri",
+   "manufacturer": "Klevgrand",
+   "kind": "effect",
+   "category": "Restoration",
+   "tags": [
+    "noise reduction"
+   ]
+  },
+  {
+   "patterns": [
+    "dawcassette"
+   ],
+   "name": "DAW Cassette",
+   "manufacturer": "Klevgrand",
+   "kind": "effect",
+   "category": "Saturation",
+   "subcategory": "Tape",
+   "tags": [
+    "tape",
+    "lofi"
+   ]
+  },
+  {
+   "patterns": [
+    "degrader"
+   ],
+   "name": "Degrader",
+   "manufacturer": "Klevgrand",
+   "kind": "effect",
+   "category": "Creative FX",
+   "tags": [
+    "lofi",
+    "bitcrush"
+   ]
+  },
+  {
+   "patterns": [
+    "esspresso"
+   ],
+   "name": "Esspresso",
+   "manufacturer": "Klevgrand",
+   "kind": "effect",
+   "category": "Dynamics",
+   "subcategory": "De-esser",
+   "tags": [
+    "de-esser"
+   ]
+  },
+  {
+   "patterns": [
+    "grandfinale"
+   ],
+   "name": "Grand Finale",
+   "manufacturer": "Klevgrand",
+   "kind": "effect",
+   "category": "Mastering",
+   "tags": []
+  },
+  {
+   "patterns": [
+    "haaze"
+   ],
+   "name": "Haaze",
+   "manufacturer": "Klevgrand",
+   "kind": "effect",
+   "category": "Reverb",
+   "tags": []
+  },
+  {
+   "patterns": [
+    "korvpressor"
+   ],
+   "name": "Korvpressor",
+   "manufacturer": "Klevgrand",
+   "kind": "effect",
+   "category": "Dynamics",
+   "tags": [
+    "compressor"
+   ]
+  },
+  {
+   "patterns": [
+    "pana"
+   ],
+   "name": "Pana",
+   "manufacturer": "Klevgrand",
+   "kind": "effect",
+   "category": "Stereo Imaging",
+   "tags": [
+    "panner"
+   ]
+  },
+  {
+   "patterns": [
+    "transmitter"
+   ],
+   "name": "Transmitter",
+   "manufacturer": "Image-Line",
+   "kind": "effect",
+   "category": "Utility",
+   "tags": [
+    "routing"
+   ]
+  },
+  {
+   "patterns": [
+    "audioclip"
+   ],
+   "name": "Audio Clip",
+   "manufacturer": "Image-Line",
+   "kind": "generator",
+   "category": "Utility",
+   "tags": []
+  },
+  {
+   "patterns": [
+    "automationclip"
+   ],
+   "name": "Automation Clip",
+   "manufacturer": "Image-Line",
+   "kind": "generator",
+   "category": "Utility",
+   "tags": []
+  },
+  {
+   "patterns": [
+    "obx",
+    "obe",
+    "ob1"
+   ],
+   "name": "GForce OB synths",
+   "manufacturer": "GForce",
+   "kind": "generator",
+   "category": "Synthesizers",
+   "tags": []
+  },
+  {
+   "patterns": [
+    "prophet5"
+   ],
+   "name": "Prophet 5",
+   "manufacturer": "GForce",
+   "kind": "generator",
+   "category": "Synthesizers",
+   "tags": []
+  },
+  {
+   "patterns": [
+    "archetone"
+   ],
+   "name": "Archetone",
+   "manufacturer": "Synth Palace",
+   "kind": "generator",
+   "category": "Synthesizers",
+   "tags": []
+  },
+  {
+   "patterns": [
+    "uviworkstation"
+   ],
+   "name": "UVI Workstation",
+   "manufacturer": "UVI",
+   "kind": "generator",
+   "category": "Romplers",
+   "tags": []
+  },
+  {
+   "patterns": [
+    "falcon"
+   ],
+   "name": "Falcon",
+   "manufacturer": "UVI",
+   "kind": "generator",
+   "category": "Samplers",
+   "tags": []
   }
  ]
 }

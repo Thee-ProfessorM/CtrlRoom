@@ -13,6 +13,7 @@ pub mod detect;
 pub mod duplicates;
 pub mod engine;
 pub mod env;
+pub mod fst;
 pub mod inventory;
 pub mod model;
 pub mod nfo;

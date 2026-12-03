@@ -170,6 +170,7 @@ fn walk_kind(root: &Path, kind: Kind, entries: &mut Vec<Entry>, loose: &mut Vec<
             let mut thumbnail = None;
             let mut unknown = Vec::new();
             let mut display_stem = stem.clone();
+            let mut fst_info = None;
             for (ext, rec) in &files {
                 if ext == INFO_EXT {
                     if let Ok(bytes) = fs::read(util::safe_join(root, &rec.rel_path)?) {
@@ -178,6 +179,9 @@ fn walk_kind(root: &Path, kind: Kind, entries: &mut Vec<Entry>, loose: &mut Vec<
                 } else if ext == PRESET_EXT {
                     // The preset file's own spelling is the name FL Studio shows.
                     display_stem = split_name(rec.rel_path.rsplit('/').next().unwrap_or("")).0;
+                    if let Ok(bytes) = fs::read(util::safe_join(root, &rec.rel_path)?) {
+                        fst_info = Some(crate::fst::parse(&bytes)).filter(|i| !i.is_empty());
+                    }
                 } else if IMAGE_EXTS.contains(&ext.as_str()) {
                     if thumbnail.is_none() || ext == "png" {
                         thumbnail = Some(rec.rel_path.clone());
@@ -198,6 +202,7 @@ fn walk_kind(root: &Path, kind: Kind, entries: &mut Vec<Entry>, loose: &mut Vec<
                 nfo: nfo_map,
                 unknown_extensions: unknown,
                 total_size,
+                fst: fst_info,
             });
         }
     }

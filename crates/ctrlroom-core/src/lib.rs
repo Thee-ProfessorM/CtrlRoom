@@ -23,6 +23,7 @@ pub mod plan;
 pub mod store;
 pub mod synth;
 pub mod txn;
+pub mod usage;
 pub mod util;
 
 pub use engine::Engine;

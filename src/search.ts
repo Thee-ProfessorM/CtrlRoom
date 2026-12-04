@@ -64,7 +64,7 @@ export function matches(item: LibraryItem, query: string): boolean {
   });
 }
 
-export type SortKey = "name" | "manufacturer" | "category" | "format" | "status" | "added" | "favorites";
+export type SortKey = "name" | "manufacturer" | "category" | "format" | "status" | "lastused" | "added" | "favorites";
 
 /** True when applying would move or rename this entry. */
 export function isPending(i: LibraryItem): boolean {
@@ -94,6 +94,8 @@ function sortAsc(items: LibraryItem[], key: SortKey): LibraryItem[] {
       return s.sort((a, b) => (a.format ?? "~").localeCompare(b.format ?? "~") || name(a, b));
     case "status":
       return s.sort((a, b) => statusRank(a) - statusRank(b) || name(a, b));
+    case "lastused":
+      return s.sort((a, b) => (b.last_used ?? "").localeCompare(a.last_used ?? "") || name(a, b));
     case "added":
       return s.sort((a, b) => (b.first_seen ?? "").localeCompare(a.first_seen ?? "") || name(a, b));
     case "favorites":

@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.5 (2026-12-04)
+
+- Not Used Lately: CtrlRoom reads your FL Studio project files (read only) to see when you last used each plugin. Pick 3 months, 6 months, 1 year, 2 years or never used, check the ones you want gone, and remove them from FL Studio.
+- Duplicates: CtrlRoom stars the copy to keep (most recently used, then categorized, then VST3) and removes the rest in one click. "Remove all extra copies" handles every exact copy at once.
+- Removing never deletes. Plugins leave FL Studio's folders only after Preview and Apply, and CtrlRoom keeps a copy plus a full backup. Your actual plugin files are never touched.
+- New "Last used" sort.
+
 ## 0.1.4 (2026-12-04)
 
 - Look up unknown: CtrlRoom searches the web for plugins it doesn't recognize and suggests a category, with a quote from what it found. You check the ones that look right. They become pending changes, so nothing moves until you Preview and Apply.

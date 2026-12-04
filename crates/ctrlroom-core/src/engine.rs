@@ -22,6 +22,19 @@ pub struct AppSettings {
     pub layout: Option<LayoutSettings>,
     pub backups_dir: Option<String>,
     pub view: Option<String>,
+    /// Folders with FL Studio projects, read to learn which plugins are used. None = FL's default.
+    #[serde(default)]
+    pub project_dirs: Option<Vec<String>>,
+}
+
+/// A plugin entry CtrlRoom took out of FL Studio's folders (kept in its hidden store and backup).
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct Removed {
+    pub name: String,
+    pub folder: String,
+    pub removed_at: String,
+    pub backup_id: Option<String>,
+    pub stored_in: String,
 }
 
 /// What the interface shows for each entry.
@@ -39,6 +52,11 @@ pub struct LibraryItem {
     pub proposed_dir: Option<String>,
     pub proposed_name: Option<String>,
     pub collections: Vec<i64>,
+    /// Save date of the newest project that uses this plugin, if projects were read.
+    pub last_used: Option<String>,
+    /// How many projects use it.
+    pub used_in: u32,
+    pub last_project: Option<String>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -227,13 +245,18 @@ impl Engine {
         let seen = self.store.first_seen()?;
         let collections = self.store.collections()?;
         let art = self.paths.artwork();
+        let usage = self.usage();
         let items = inv
             .entries
             .iter()
             .zip(self.cls.iter())
             .map(|(e, c)| {
                 let p = proposed.get(e.id.as_str());
+                let u = usage.as_ref().and_then(|r| crate::usage::use_for(r, e, c)).unwrap_or_default();
                 LibraryItem {
+                    last_used: u.last_used,
+                    used_in: u.projects,
+                    last_project: u.last_project,
                     c: c.clone(),
                     stem: e.stem.clone(),
                     rel_dir: e.rel_dir.clone(),
@@ -340,8 +363,33 @@ impl Engine {
         }
         let inv = self.inv()?.clone();
         let report = txn::apply_plan(&root, &inv, &plan, &self.paths, self.host.as_ref(), faults)?;
+        // Removed entries are gone from FL Studio now. Forget the "remove" mark, so a copy
+        // brought back later with Undo or a backup shows up as a normal plugin again.
+        let mut removed: Vec<Removed> = self.store.get("removed")?.unwrap_or_default();
+        for i in plan.items.iter().filter(|i| i.status == plan::ItemStatus::Hide) {
+            let mut o = self.store.get_override(&i.entry_id)?;
+            o.hidden = None;
+            if o == Override::default() {
+                self.store.clear_override(&i.entry_id)?;
+            } else {
+                self.store.set_override(&i.entry_id, &o)?;
+            }
+            removed.push(Removed {
+                name: i.name.clone(),
+                folder: i.from_dir.clone(),
+                removed_at: crate::util::now_iso(),
+                backup_id: report.backup_id.clone(),
+                stored_in: self.paths.hidden().join(&report.id).to_string_lossy().into_owned(),
+            });
+        }
+        self.store.set("removed", &removed)?;
         self.after_txn(&report)?;
         Ok(report)
+    }
+
+    /// Plugins removed from FL Studio by CtrlRoom, newest last.
+    pub fn removed(&self) -> Vec<Removed> {
+        self.store.get("removed").ok().flatten().unwrap_or_default()
     }
 
     fn after_txn(&mut self, report: &TxnReport) -> Result<()> {
@@ -494,6 +542,40 @@ impl Engine {
         let c = self.cls.iter().find(|c| c.entry_id == id).ok_or_else(|| anyhow!("unknown entry"))?;
         let allowed: Vec<String> = self.rules.categories_for(c.kind).iter().map(|d| d.name.clone()).collect();
         Ok(crate::lookup::suggest(c.kind, &c.display_name, hits, &allowed))
+    }
+
+    /// Folders to read FL Studio projects from: the user's choice, or FL's default Projects folder.
+    pub fn project_dirs(&self) -> Vec<PathBuf> {
+        if let Some(d) = self.settings().project_dirs {
+            return d.into_iter().map(PathBuf::from).collect();
+        }
+        self.db_path().and_then(|db| crate::usage::default_project_dir(&db)).into_iter().collect()
+    }
+
+    pub fn set_project_dirs(&self, dirs: Vec<String>) -> Result<()> {
+        let mut s = self.settings();
+        s.project_dirs = Some(dirs);
+        self.save_settings(&s)
+    }
+
+    /// The last project reading, if any.
+    pub fn usage(&self) -> Option<crate::usage::UsageReport> {
+        self.store.get("usage").ok().flatten()
+    }
+
+    pub fn save_usage(&self, r: &crate::usage::UsageReport) -> Result<()> {
+        self.store.set("usage", r)
+    }
+
+    /// Read the project folders now (read only) and remember the result.
+    pub fn scan_projects(&self) -> Result<crate::usage::UsageReport> {
+        let dirs = self.project_dirs();
+        if dirs.is_empty() {
+            bail!("CtrlRoom could not find your FL Studio projects folder. Choose it in Settings.");
+        }
+        let r = crate::usage::build_report(&dirs);
+        self.save_usage(&r)?;
+        Ok(r)
     }
 
     pub fn collections(&self) -> Result<Vec<Collection>> {

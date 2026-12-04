@@ -31,6 +31,7 @@ import { Setup } from "./components/Setup";
 import { ArtFinder } from "./components/ArtFinder";
 import { UpdateBanner, useUpdates } from "./components/Updates";
 import { LookupDialog } from "./components/LookupDialog";
+import { UnusedView } from "./components/UnusedView";
 import { Modal, Spinner, invalidateThumb } from "./components/ui";
 
 type Toast = { id: number; text: string; tone: "ok" | "bad" };
@@ -306,7 +307,14 @@ export default function App() {
     generator: [...new Set(items.filter((i) => i.kind === "generator" && i.category && !catOrder.generator.includes(i.category)).map((i) => i.category!))],
   };
   const blockingProblems = lib.problems.filter((p) => p.blocking);
-  const showMain = section.type !== "backups" && section.type !== "duplicates";
+  const showMain = section.type !== "backups" && section.type !== "duplicates" && section.type !== "unused";
+  const markRemove = async (ids: string[], remove: boolean) => {
+    try {
+      afterLibrary(await api.update(ids, { hidden: remove }));
+    } catch (e) {
+      notify(errText(e), "bad");
+    }
+  };
 
   return (
     <div className="h-full flex flex-col">
@@ -422,6 +430,7 @@ export default function App() {
                 <option value="category">Category</option>
                 <option value="format">Format</option>
                 <option value="status">Status</option>
+                <option value="lastused">Last used</option>
                 <option value="added">Date added</option>
                 <option value="favorites">Favorites first</option>
               </select>
@@ -455,10 +464,14 @@ export default function App() {
           )}
           {section.type === "backups" ? (
             <BackupsView flRunning={flRunning} onChanged={afterTxn} notify={notify} />
+          ) : section.type === "unused" ? (
+            <UnusedView items={items} onMark={markRemove} onLibrary={async () => afterLibrary(await api.library())} notify={notify} />
           ) : section.type === "duplicates" ? (
             <DuplicatesView
               groups={dupes}
               items={items}
+              onMark={markRemove}
+              notify={notify}
               onSelect={(ids) => {
                 setSection({ type: "all" });
                 setQuery("");
@@ -636,6 +649,8 @@ function sectionTitle(s: Section, collections: Collection[]): string {
       return s.name;
     case "category":
       return s.name;
+    case "unused":
+      return "Not Used Lately";
     case "collection":
       return collections.find((c) => c.id === s.id)?.name ?? "Collection";
     default:

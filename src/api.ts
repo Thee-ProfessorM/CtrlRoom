@@ -36,6 +36,9 @@ export interface LibraryItem {
   rel_dir: string;
   files: string[];
   has_thumbnail: boolean;
+  last_used: string | null;
+  used_in: number;
+  last_project: string | null;
   has_custom_artwork: boolean;
   first_seen: string | null;
   is_new: boolean;
@@ -214,6 +217,7 @@ export interface Patch {
   notes?: string;
   favorite?: boolean;
   custom_folder?: string;
+  hidden?: boolean;
   tags_add?: string[];
   tags_remove?: string[];
   tags_set?: string[];
@@ -250,6 +254,10 @@ export const api = {
   missingArt: () => invoke<string[]>("missing_art"),
   lookupCategory: (id: string) => invoke<LookupResult>("lookup_category", { id }),
   lookupTargets: () => invoke<string[]>("lookup_targets"),
+  scanProjects: () => invoke<{ projects: number; unreadable: number; scanned_at: string }>("scan_projects"),
+  usageInfo: () => invoke<UsageInfo>("usage_info"),
+  setProjectDirs: (dirs: string[]) => invoke<void>("set_project_dirs", { dirs }),
+  removed: () => invoke<Removed[]>("removed"),
   categories: () => invoke<CategoryRules>("categories"),
   collections: () => invoke<Collection[]>("collections"),
   createCollection: (name: string, ids: string[]) => invoke<Collection[]>("create_collection", { name, ids }),
@@ -325,4 +333,26 @@ export interface LookupResult {
   query: string;
   hits: WebHit[];
   suggestion: Suggestion | null;
+}
+
+export interface UsageInfo {
+  folders: string[];
+  scanned_at: string | null;
+  projects: number;
+  unreadable: number;
+}
+
+export interface Removed {
+  name: string;
+  folder: string;
+  removed_at: string;
+  backup_id: string | null;
+  stored_in: string;
+}
+
+/** Date only, like "Mar 4, 2025". */
+export function day(iso: string | null): string {
+  if (!iso) return "Never";
+  const d = new Date(iso);
+  return isNaN(d.getTime()) ? iso : d.toLocaleDateString(undefined, { dateStyle: "medium" });
 }

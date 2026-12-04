@@ -83,6 +83,16 @@ Your corrections are saved and always win. They stay when you scan again. "Resto
 
 When a plugin has no category, click Look up unknown above the list. CtrlRoom searches the web for each one's name and suggests a category, with a short quote from what it found. Check the ones that look right, change any you disagree with, then click Use checked categories. They become pending changes. Nothing moves in FL Studio until you Preview and Apply.
 
+## Plugins you don't use
+
+Click Not Used Lately in the sidebar, then Read my projects. CtrlRoom reads your FL Studio project files and notes the newest song each plugin is in. It looks in FL Studio's Projects folder. If you keep songs somewhere else, click Choose folders. Your projects are only read, never changed.
+
+Pick a time, like 6 months, to see what you haven't used since. Check the ones you want gone and click Remove from FL Studio. They show as pending changes. When you Preview and Apply, CtrlRoom takes them out of FL Studio's plugin lists and keeps a copy. Your actual plugins stay installed. To bring one back, use Undo or restore that day's backup.
+
+## Duplicates
+
+Possible Duplicates lists plugins that look alike. A star marks the copy CtrlRoom suggests keeping: the one you used most recently, then the one with a category, then VST3. Click Keep one, remove the rest for a group, or Remove all extra copies for every exact copy. Nothing leaves FL Studio until you Preview and Apply.
+
 ## Updates
 
 CtrlRoom checks for a new version each time it opens. When one is ready, a bar at the top says so. Click Update now. CtrlRoom downloads it, checks its signature, installs it and opens again. Your settings, pictures and backups stay. You can also check in Settings, under Updates.

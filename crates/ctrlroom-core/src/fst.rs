@@ -37,13 +37,13 @@ impl FstInfo {
     }
 }
 
-fn utf16(b: &[u8]) -> Option<String> {
+pub(crate) fn utf16(b: &[u8]) -> Option<String> {
     let units: Vec<u16> = b.chunks_exact(2).map(|c| u16::from_le_bytes([c[0], c[1]])).take_while(|u| *u != 0).collect();
     let s = String::from_utf16_lossy(&units).trim().to_string();
     (!s.is_empty()).then_some(s)
 }
 
-fn clean_text(b: &[u8]) -> Option<String> {
+pub(crate) fn clean_text(b: &[u8]) -> Option<String> {
     let s = std::str::from_utf8(b).ok()?.trim_matches(char::from(0)).trim();
     if s.is_empty() || s.chars().any(|c| c.is_control()) {
         return None;

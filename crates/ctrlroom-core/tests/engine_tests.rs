@@ -727,3 +727,63 @@ fn web_lookup_suggests_without_saving() {
     // Still uncategorized until the user accepts it.
     assert!(item(&e.library().unwrap(), "Zqx Fermenter").c.category.is_none());
 }
+
+/// "Last used" comes from FL Studio project files, read only, and survives an apply.
+#[test]
+fn last_used_from_projects() {
+    let tmp = tempfile::tempdir().unwrap();
+    let fl = tmp.path().join("FL Studio");
+    let db = fl.join("Presets/Plugin database");
+    real_style_db(&db);
+    let projects = fl.join("Projects/Old beats");
+    fs::create_dir_all(&projects).unwrap();
+    fs::write(projects.join("Song.flp"), ctrlroom_core::usage::build_flp("FabFilter Pro-Q 4", r"C:\VST3\FabFilter Pro-Q 4.vst3", "Fruity Limiter")).unwrap();
+    fs::write(projects.join("Other.flp"), ctrlroom_core::usage::build_flp("Soundtoys Decapitator", r"C:\VST3\Decapitator.vst3", "Fruity Limiter")).unwrap();
+    let before = tree_bytes(&fl.join("Projects"));
+
+    let mut e = Engine::open(AppPaths::at(tmp.path().join("data")), Box::new(FakeHost::default())).unwrap();
+    e.set_db_path(&db).unwrap();
+    e.scan().unwrap();
+    assert_eq!(e.project_dirs(), vec![fl.join("Projects")]);
+    assert!(item(&e.library().unwrap(), "EQ Pro-Q 4").last_used.is_none(), "nothing known before reading projects");
+
+    let r = e.scan_projects().unwrap();
+    assert_eq!(r.projects, 2);
+    let lib = e.library().unwrap();
+    let pq = item(&lib, "EQ Pro-Q 4");
+    assert!(pq.last_used.is_some());
+    assert_eq!(pq.used_in, 1);
+    assert_eq!(pq.last_project.as_deref(), Some("Song"));
+    assert_eq!(item(&lib, "Fruity Limiter").used_in, 2);
+    assert!(item(&lib, "Manley ecliptic").last_used.is_none(), "never used");
+    assert_eq!(tree_bytes(&fl.join("Projects")), before, "projects are only read");
+
+    // After CtrlRoom moves the entries, the dates still match.
+
+    e.apply(&Faults::default()).unwrap();
+    e.scan().unwrap();
+    assert_eq!(item(&e.library().unwrap(), "EQ Pro-Q 4").used_in, 1);
+}
+
+/// Removing a plugin takes its entry out of FL Studio's folders, keeps a copy, and
+/// forgets the mark afterwards so a restored copy is a normal plugin again.
+#[test]
+fn remove_unused_keeps_a_copy() {
+    let tmp = tempfile::tempdir().unwrap();
+    let db = tmp.path().join("Plugin database");
+    real_style_db(&db);
+    let mut e = Engine::open(AppPaths::at(tmp.path().join("data")), Box::new(FakeHost::default())).unwrap();
+    e.set_db_path(&db).unwrap();
+    e.scan().unwrap();
+    let id = item(&e.library().unwrap(), "Manley ecliptic").c.entry_id.clone();
+    e.update(&[id], &Patch { hidden: Some(true), ..Default::default() }).unwrap();
+    e.apply(&Faults::default()).unwrap();
+    let lib = e.library().unwrap();
+    assert!(lib.items.iter().all(|i| i.stem != "Manley ecliptic"), "gone from FL Studio");
+    let r = e.removed();
+    assert_eq!(r.len(), 1);
+    assert_eq!(r[0].name, "Manley ecliptic");
+    let kept: Vec<_> = tree_bytes(Path::new(&r[0].stored_in)).into_keys().collect();
+    assert!(kept.iter().any(|p| p.to_string_lossy().contains("Manley ecliptic.fst")), "a copy is kept: {kept:?}");
+    assert!(e.store.overrides().unwrap().values().all(|o| o.hidden.is_none()));
+}

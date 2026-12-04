@@ -4,6 +4,7 @@ import {
   ChevronDown,
   ChevronRight,
   Clock,
+  Hourglass,
   Copy,
   Factory,
   FolderTree,
@@ -29,6 +30,7 @@ export type Section =
   | { type: "category"; kind: Kind; name: string }
   | { type: "collection"; id: number }
   | { type: "duplicates" }
+  | { type: "unused" }
   | { type: "backups" };
 
 export function sameSection(a: Section, b: Section) {
@@ -146,6 +148,7 @@ export function Sidebar({ items, section, onSection, collections, categoryOrder,
       <Row icon={<Piano size={15} />} label="Instruments" count={n((i) => i.kind === "generator")} active={is({ type: "kind", kind: "generator" })} onClick={() => onSection({ type: "kind", kind: "generator" })} />
       <Row icon={<AudioLines size={15} />} label="Effects" count={n((i) => i.kind === "effect")} active={is({ type: "kind", kind: "effect" })} onClick={() => onSection({ type: "kind", kind: "effect" })} />
       <Row icon={<Copy size={15} />} label="Possible Duplicates" count={duplicateCount} active={is({ type: "duplicates" })} onClick={() => onSection({ type: "duplicates" })} />
+      <Row icon={<Hourglass size={15} />} label="Not Used Lately" count={unusedCount(items)} active={is({ type: "unused" })} onClick={() => onSection({ type: "unused" })} />
       <Row icon={<Archive size={15} />} label="Backups" active={is({ type: "backups" })} onClick={() => onSection({ type: "backups" })} />
 
       <Group title="EFFECT CATEGORIES" open={open.fx} onToggle={() => setOpen({ ...open, fx: !open.fx })}>
@@ -245,4 +248,13 @@ function DropHint({ kind, cats, onDrop }: { kind: Kind; cats: string[]; onDrop: 
         ))}
     </div>
   );
+}
+
+/** Plugins not used in 6 months, once projects have been read. */
+function unusedCount(items: LibraryItem[]): number {
+  if (!items.some((i) => i.last_used)) return 0;
+  const d = new Date();
+  d.setMonth(d.getMonth() - 6);
+  const cut = d.toISOString();
+  return items.filter((i) => !i.last_used || i.last_used < cut).length;
 }

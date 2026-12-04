@@ -301,6 +301,51 @@ async fn lookup_targets(state: State<'_, Shared>) -> R<Vec<String>> {
     with(&state, |e| Ok(e.lookup_targets())).await
 }
 
+/// Read FL Studio project files (read only) to learn which plugins are used and when.
+#[tauri::command]
+async fn scan_projects(state: State<'_, Shared>) -> R<ctrlroom_core::usage::UsageReport> {
+    let dirs = with(&state, |e| Ok(e.project_dirs())).await?;
+    if dirs.is_empty() {
+        return Err("CtrlRoom could not find your FL Studio projects folder. Choose it in Settings.".into());
+    }
+    let report = tauri::async_runtime::spawn_blocking(move || ctrlroom_core::usage::build_report(&dirs)).await.map_err(|e| e.to_string())?;
+    let r = report.clone();
+    with(&state, move |e| e.save_usage(&r)).await?;
+    Ok(report)
+}
+
+#[derive(serde::Serialize)]
+struct UsageInfo {
+    folders: Vec<String>,
+    scanned_at: Option<String>,
+    projects: usize,
+    unreadable: usize,
+}
+
+#[tauri::command]
+async fn usage_info(state: State<'_, Shared>) -> R<UsageInfo> {
+    with(&state, |e| {
+        let u = e.usage();
+        Ok(UsageInfo {
+            folders: e.project_dirs().iter().map(|d| d.to_string_lossy().to_string()).collect(),
+            scanned_at: u.as_ref().map(|u| u.scanned_at.clone()),
+            projects: u.as_ref().map(|u| u.projects).unwrap_or(0),
+            unreadable: u.as_ref().map(|u| u.unreadable).unwrap_or(0),
+        })
+    })
+    .await
+}
+
+#[tauri::command]
+async fn removed(state: State<'_, Shared>) -> R<Vec<ctrlroom_core::engine::Removed>> {
+    with(&state, |e| Ok(e.removed())).await
+}
+
+#[tauri::command]
+async fn set_project_dirs(state: State<'_, Shared>, dirs: Vec<String>) -> R<()> {
+    with(&state, move |e| e.set_project_dirs(dirs)).await
+}
+
 #[tauri::command]
 async fn missing_art(state: State<'_, Shared>) -> R<Vec<String>> {
     with(&state, |e| e.missing_art()).await
@@ -409,6 +454,10 @@ pub fn run() {
             art_preview,
             art_accept,
             missing_art,
+            scan_projects,
+            usage_info,
+            set_project_dirs,
+            removed,
             lookup_category,
             lookup_targets,
             categories,

@@ -56,6 +56,7 @@ function dragStart(e: React.DragEvent, item: LibraryItem, selected: Set<string>)
 }
 
 function Status({ item }: { item: LibraryItem }) {
+  if (item.hidden) return <Pill tone="bad">Removing</Pill>;
   if (!item.category) return <Pill tone="bad"><CircleAlert size={11} />Uncategorized</Pill>;
   const tone = confidenceTone(item.confidence, item.overridden);
   const label = item.overridden ? "Edited" : item.confidence >= 0.85 ? "Sure" : item.confidence >= 0.5 ? "Likely" : "Guess";

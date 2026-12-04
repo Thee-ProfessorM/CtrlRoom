@@ -7,6 +7,7 @@
 //! - [`backup`]: Phase D, complete verified backups.
 //! - [`txn`]: Phases E to H, staging, commit, validation, rollback and recovery.
 
+pub mod art;
 pub mod backup;
 pub mod classify;
 pub mod detect;

@@ -7,7 +7,7 @@ Windows 10 and 11, 64-bit. Runs offline. No account.
 ## For users
 
 - Read the [User Guide](docs/USER_GUIDE.md).
-- Install with `CtrlRoom_0.1.1_x64-setup.exe` (from the latest GitHub Actions run, under Artifacts, or from the release).
+- Install with `CtrlRoom_0.1.2_x64-setup.exe` (from the latest GitHub Actions run, under Artifacts, or from the release).
 - Backups and undo: [Backup and recovery](docs/BACKUP_AND_RECOVERY.md).
 - What it can't do yet: [Known limitations](docs/KNOWN_LIMITATIONS.md).
 

@@ -79,6 +79,18 @@ You can also drag plugins onto a category, manufacturer or collection on the lef
 
 Your corrections are saved and always win. They stay when you scan again. "Restore automatic classification" undoes your correction.
 
+## Plugin pictures
+
+Each plugin shows a picture when CtrlRoom can find one. It uses, in order: a picture you chose, FL Studio's own thumbnail, then the picture a VST3 plugin ships with.
+
+To fill in the rest, click Find pictures above the list. CtrlRoom goes through the plugins with no picture, one at a time. It searches the web for the plugin's name and shows what it finds. Click the right picture to save it, or click Skip. You can change the search words and search again. To redo one plugin, select it and click Find a picture online in the side panel.
+
+Pictures are saved in CtrlRoom's own folder. Your plugins and FL Studio folders are not touched.
+
+## Sort and filter the list
+
+In list view, click a column name to sort by it. Click it again to flip the order. At the bottom of the window, click Matching, Pending changes or Uncategorized to show only those plugins. Click Matching to show everything again.
+
 ## Search
 
 Type anything. Every word must match. Examples:

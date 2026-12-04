@@ -64,9 +64,25 @@ export function matches(item: LibraryItem, query: string): boolean {
   });
 }
 
-export type SortKey = "name" | "manufacturer" | "category" | "added" | "favorites";
+export type SortKey = "name" | "manufacturer" | "category" | "format" | "status" | "added" | "favorites";
 
-export function sortItems(items: LibraryItem[], key: SortKey): LibraryItem[] {
+/** True when applying would move or rename this entry. */
+export function isPending(i: LibraryItem): boolean {
+  return i.proposed_dir !== null && (i.proposed_dir !== i.rel_dir || (i.proposed_name !== null && i.proposed_name !== i.stem));
+}
+
+function statusRank(i: LibraryItem): number {
+  if (!i.category) return 0;
+  if (i.overridden) return 4;
+  return i.confidence >= 0.85 ? 3 : i.confidence >= 0.5 ? 2 : 1;
+}
+
+export function sortItems(items: LibraryItem[], key: SortKey, desc = false): LibraryItem[] {
+  const out = sortAsc(items, key);
+  return desc ? out.reverse() : out;
+}
+
+function sortAsc(items: LibraryItem[], key: SortKey): LibraryItem[] {
   const s = [...items];
   const name = (a: LibraryItem, b: LibraryItem) => a.display_name.localeCompare(b.display_name, undefined, { sensitivity: "base", numeric: true });
   switch (key) {
@@ -74,6 +90,10 @@ export function sortItems(items: LibraryItem[], key: SortKey): LibraryItem[] {
       return s.sort((a, b) => (a.manufacturer ?? "~").localeCompare(b.manufacturer ?? "~") || name(a, b));
     case "category":
       return s.sort((a, b) => (a.category ?? "~").localeCompare(b.category ?? "~") || name(a, b));
+    case "format":
+      return s.sort((a, b) => (a.format ?? "~").localeCompare(b.format ?? "~") || name(a, b));
+    case "status":
+      return s.sort((a, b) => statusRank(a) - statusRank(b) || name(a, b));
     case "added":
       return s.sort((a, b) => (b.first_seen ?? "").localeCompare(a.first_seen ?? "") || name(a, b));
     case "favorites":

@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.1.2 (2026-12-04)
+
+Plugin pictures and an easier list.
+
+- Find pictures: like a box art scraper for games. CtrlRoom searches the web for each plugin's name and shows you pictures. Click the right one to save it, or skip. Nothing is saved until you pick. Only the search words leave your PC.
+- Pictures that VST3 plugins ship with are now shown on their own. CtrlRoom only reads them.
+- Click a column name in the list (Name, Manufacturer, Category, Format, Status) to sort A to Z. Click again for Z to A.
+- Click Matching, Pending changes or Uncategorized at the bottom to show only those plugins.
+
 ## 0.1.1 (2026-12-03)
 
 Fitted to a real FL Studio database.

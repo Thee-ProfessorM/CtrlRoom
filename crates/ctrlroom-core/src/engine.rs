@@ -92,6 +92,8 @@ pub struct Engine {
     inv: Option<Inventory>,
     cls: Vec<Classification>,
     diff: ScanDiff,
+    /// Pictures that plugins ship with (VST3 snapshots), by entry id. Read only.
+    snaps: HashMap<String, PathBuf>,
 }
 
 impl Engine {
@@ -104,7 +106,7 @@ impl Engine {
             paths.backups_dir = PathBuf::from(b);
         }
         let rules = Rules::load(Some(&paths.user_rules()))?;
-        Ok(Engine { paths, store, rules, host, inv: None, cls: Vec::new(), diff: ScanDiff::default() })
+        Ok(Engine { paths, store, rules, host, inv: None, cls: Vec::new(), diff: ScanDiff::default(), snaps: HashMap::new() })
     }
 
     pub fn settings(&self) -> AppSettings {
@@ -200,6 +202,7 @@ impl Engine {
         let ov = self.store.overrides()?;
         let cls = classify::classify_all(&self.rules, &inv, &ov);
         self.diff = self.store.record_scan(&inv, &cls)?;
+        self.snaps = find_snapshots(&inv);
         self.inv = Some(inv);
         self.cls = cls;
         self.library()
@@ -235,7 +238,7 @@ impl Engine {
                     stem: e.stem.clone(),
                     rel_dir: e.rel_dir.clone(),
                     files: e.files.iter().map(|f| f.rel_path.clone()).collect(),
-                    has_thumbnail: e.thumbnail.is_some(),
+                    has_thumbnail: e.thumbnail.is_some() || self.snaps.contains_key(&e.id),
                     has_custom_artwork: custom_art_path(&art, &e.id).is_some(),
                     first_seen: seen.get(&e.id).map(|s| s.0.clone()),
                     is_new: seen.get(&e.id).is_some_and(|s| !s.1),
@@ -408,7 +411,7 @@ impl Engine {
             let e = inv.entries.iter().find(|e| e.id == id).ok_or_else(|| anyhow!("unknown entry"))?;
             match &e.thumbnail {
                 Some(t) => Some(crate::util::safe_join(Path::new(&inv.root), t)?),
-                None => None,
+                None => self.snaps.get(id).cloned(),
             }
         };
         let Some(path) = path else { return Ok(None) };
@@ -439,6 +442,42 @@ impl Engine {
         Ok(())
     }
 
+    /// Words to search online for an entry's picture.
+    pub fn art_query(&self, id: &str) -> Result<String> {
+        let c = self.cls.iter().find(|c| c.entry_id == id).ok_or_else(|| anyhow!("unknown entry"))?;
+        Ok(crate::art::search_query(&c.display_name, c.manufacturer.as_deref()))
+    }
+
+    /// Save a picture the user picked (for example from the online search) as the entry's
+    /// artwork. Written only to CtrlRoom's own artwork folder, never to FL Studio's folders.
+    pub fn save_artwork_bytes(&self, id: &str, bytes: &[u8]) -> Result<()> {
+        if !self.cls.iter().any(|c| c.entry_id == id) {
+            bail!("unknown entry");
+        }
+        if bytes.len() > crate::art::MAX_IMAGE_BYTES {
+            bail!("That picture is too big.");
+        }
+        let Some(ext) = crate::art::image_ext(bytes) else { bail!("That link is not a picture CtrlRoom can use.") };
+        let dir = self.paths.artwork();
+        if let Some(old) = custom_art_path(&dir, id) {
+            std::fs::remove_file(old)?;
+        }
+        std::fs::write(dir.join(format!("{}.{ext}", art_key(id))), bytes)?;
+        Ok(())
+    }
+
+    /// Ids of entries with no picture at all (no own picture, no FL thumbnail, no shipped picture).
+    pub fn missing_art(&self) -> Result<Vec<String>> {
+        let inv = self.inv()?;
+        let art = self.paths.artwork();
+        Ok(inv
+            .entries
+            .iter()
+            .filter(|e| e.thumbnail.is_none() && !self.snaps.contains_key(&e.id) && custom_art_path(&art, &e.id).is_none())
+            .map(|e| e.id.clone())
+            .collect())
+    }
+
     pub fn collections(&self) -> Result<Vec<Collection>> {
         self.store.collections()
     }
@@ -446,6 +485,16 @@ impl Engine {
     pub fn rules_categories(&self) -> &classify::CategoryRules {
         &self.rules.categories
     }
+}
+
+fn find_snapshots(inv: &Inventory) -> HashMap<String, PathBuf> {
+    inv.entries
+        .iter()
+        .filter_map(|e| {
+            let path = e.fst.as_ref()?.path.as_deref()?;
+            crate::art::vst3_snapshots(path).into_iter().next().map(|p| (e.id.clone(), p))
+        })
+        .collect()
 }
 
 fn art_key(id: &str) -> String {

@@ -191,6 +191,91 @@ async fn set_artwork(state: State<'_, Shared>, id: String, path: Option<String>)
     with(&state, move |e| e.set_custom_artwork(&id, path.as_deref().map(std::path::Path::new))).await
 }
 
+// Online pictures. Only runs when the user asks. Sends the search words, nothing else.
+fn http_get(url: &str, limit: usize) -> anyhow::Result<Vec<u8>> {
+    use std::io::Read;
+    if !ctrlroom_core::art::is_http(url) {
+        anyhow::bail!("Not a web link.");
+    }
+    let resp = ureq::AgentBuilder::new()
+        .timeout(std::time::Duration::from_secs(20))
+        .user_agent("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36")
+        .build()
+        .get(url)
+        .set("Accept-Language", "en-US,en;q=0.9")
+        .call()
+        .map_err(|e| anyhow::anyhow!("Could not reach the website ({e})."))?;
+    let mut buf = Vec::new();
+    resp.into_reader().take(limit as u64 + 1).read_to_end(&mut buf)?;
+    if buf.len() > limit {
+        anyhow::bail!("That picture is too big.");
+    }
+    Ok(buf)
+}
+
+#[derive(serde::Serialize)]
+struct ArtSearch {
+    query: String,
+    candidates: Vec<ctrlroom_core::art::Candidate>,
+}
+
+#[tauri::command]
+async fn art_search(state: State<'_, Shared>, id: String, query: Option<String>) -> R<ArtSearch> {
+    let query = match query.map(|q| q.trim().to_string()).filter(|q| !q.is_empty()) {
+        Some(q) => q,
+        None => with(&state, move |e| e.art_query(&id)).await?,
+    };
+    let q = query.clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        let html = http_get(&ctrlroom_core::art::bing_images_url(&q), 8 * 1024 * 1024)?;
+        Ok::<_, anyhow::Error>(ctrlroom_core::art::parse_bing_images(&String::from_utf8_lossy(&html), 12))
+    })
+    .await
+    .map_err(|e| e.to_string())?
+    .map_err(err)
+    .map(|candidates| ArtSearch { query, candidates })
+}
+
+/// Fetch a picture for showing only (nothing is saved).
+#[tauri::command]
+async fn art_preview(url: String) -> R<String> {
+    use base64::Engine as _;
+    tauri::async_runtime::spawn_blocking(move || {
+        let bytes = http_get(&url, ctrlroom_core::art::MAX_IMAGE_BYTES)?;
+        let ext = ctrlroom_core::art::image_ext(&bytes).ok_or_else(|| anyhow::anyhow!("Not a picture."))?;
+        let mime = if ext == "jpg" { "jpeg".to_string() } else { ext.to_string() };
+        Ok::<_, anyhow::Error>(format!("data:image/{mime};base64,{}", base64::engine::general_purpose::STANDARD.encode(bytes)))
+    })
+    .await
+    .map_err(|e| e.to_string())?
+    .map_err(err)
+}
+
+/// Save the picture the user picked. Tries the full size picture, then the preview.
+#[tauri::command]
+async fn art_accept(state: State<'_, Shared>, id: String, urls: Vec<String>) -> R<()> {
+    let bytes = tauri::async_runtime::spawn_blocking(move || {
+        let mut last = anyhow::anyhow!("No picture link.");
+        for u in urls {
+            match http_get(&u, ctrlroom_core::art::MAX_IMAGE_BYTES) {
+                Ok(b) if ctrlroom_core::art::image_ext(&b).is_some() => return Ok(b),
+                Ok(_) => last = anyhow::anyhow!("That link is not a picture CtrlRoom can use."),
+                Err(e) => last = e,
+            }
+        }
+        Err(last)
+    })
+    .await
+    .map_err(|e| e.to_string())?
+    .map_err(err)?;
+    with(&state, move |e| e.save_artwork_bytes(&id, &bytes)).await
+}
+
+#[tauri::command]
+async fn missing_art(state: State<'_, Shared>) -> R<Vec<String>> {
+    with(&state, |e| e.missing_art()).await
+}
+
 #[tauri::command]
 async fn categories(state: State<'_, Shared>) -> R<serde_json::Value> {
     with(&state, |e| Ok(serde_json::to_value(e.rules_categories())?)).await
@@ -288,6 +373,10 @@ pub fn run() {
             duplicates,
             thumbnail,
             set_artwork,
+            art_search,
+            art_preview,
+            art_accept,
+            missing_art,
             categories,
             collections,
             create_collection,

@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { useVirtualizer } from "@tanstack/react-virtual";
-import { Star, CircleAlert, Sparkle } from "lucide-react";
+import { Star, CircleAlert, Sparkle, ChevronUp, ChevronDown } from "lucide-react";
 import type { LibraryItem } from "../api";
+import type { SortKey } from "../search";
 import { Thumb, CategoryIcon, Pill, confidenceTone } from "./ui";
 
 interface Props {
@@ -11,6 +12,23 @@ interface Props {
   onSelect: (id: string, e: { ctrl: boolean; shift: boolean }) => void;
   onFavorite: (item: LibraryItem) => void;
   artVersion: Record<string, number>;
+  sort: SortKey;
+  desc: boolean;
+  onSort: (k: SortKey) => void;
+}
+
+function Head({ k, label, sort, desc, onSort }: { k: SortKey; label: string; sort: SortKey; desc: boolean; onSort: (k: SortKey) => void }) {
+  const on = sort === k;
+  return (
+    <button
+      className={`flex items-center gap-1 text-left h-full ${on ? "text-fg" : "hover:text-fg"}`}
+      onClick={() => onSort(k)}
+      title={`Sort by ${label.toLowerCase()}. Click again to flip.`}
+    >
+      {label}
+      {on && (desc ? <ChevronDown size={12} /> : <ChevronUp size={12} />)}
+    </button>
+  );
 }
 
 const CARD_W = 176;
@@ -44,7 +62,8 @@ function Status({ item }: { item: LibraryItem }) {
   return <Pill tone={tone}>{label}</Pill>;
 }
 
-export function Gallery({ items, view, selected, onSelect, onFavorite, artVersion }: Props) {
+export function Gallery({ items, view, selected, onSelect, onFavorite, artVersion, sort, desc, onSort }: Props) {
+  const h = { sort, desc, onSort };
   const parent = useRef<HTMLDivElement>(null);
   const width = useWidth(parent);
   const cols = view === "grid" ? Math.max(1, Math.floor((width - 32 + GAP) / (CARD_W + GAP))) : 1;
@@ -70,12 +89,12 @@ export function Gallery({ items, view, selected, onSelect, onFavorite, artVersio
       {view === "list" && (
         <div className="grid grid-cols-[36px_minmax(180px,2fr)_minmax(120px,1.2fr)_minmax(120px,1.2fr)_70px_112px_32px] gap-3 px-3 h-8 items-center text-[11px] text-mute border-b border-line sticky top-0 bg-bg z-10">
           <span />
-          <span>Name</span>
-          <span>Manufacturer</span>
-          <span>Category</span>
-          <span>Format</span>
-          <span>Status</span>
-          <span />
+          <Head k="name" label="Name" {...h} />
+          <Head k="manufacturer" label="Manufacturer" {...h} />
+          <Head k="category" label="Category" {...h} />
+          <Head k="format" label="Format" {...h} />
+          <Head k="status" label="Status" {...h} />
+          <Head k="favorites" label="★" {...h} />
         </div>
       )}
       <div style={{ height: v.getTotalSize(), position: "relative" }}>
@@ -103,7 +122,7 @@ export function Gallery({ items, view, selected, onSelect, onFavorite, artVersio
   );
 }
 
-type ItemProps = Omit<Props, "items" | "view"> & { item: LibraryItem };
+type ItemProps = Omit<Props, "items" | "view" | "sort" | "desc" | "onSort"> & { item: LibraryItem };
 
 function Card({ item, selected, onSelect, onFavorite, artVersion }: ItemProps) {
   const sel = selected.has(item.entry_id);

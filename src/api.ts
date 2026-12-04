@@ -244,6 +244,10 @@ export const api = {
   duplicates: () => invoke<DuplicateGroup[]>("duplicates"),
   thumbnail: (id: string) => invoke<string | null>("thumbnail", { id }),
   setArtwork: (id: string, path: string | null) => invoke<void>("set_artwork", { id, path }),
+  artSearch: (id: string, query?: string) => invoke<ArtSearch>("art_search", { id, query: query ?? null }),
+  artPreview: (url: string) => invoke<string>("art_preview", { url }),
+  artAccept: (id: string, urls: string[]) => invoke<void>("art_accept", { id, urls }),
+  missingArt: () => invoke<string[]>("missing_art"),
   categories: () => invoke<CategoryRules>("categories"),
   collections: () => invoke<Collection[]>("collections"),
   createCollection: (name: string, ids: string[]) => invoke<Collection[]>("create_collection", { name, ids }),
@@ -286,3 +290,16 @@ export const SOURCE_LABEL: Record<Source, string> = {
   keyword: "Name keyword (guess)",
   unknown: "Unknown",
 };
+
+export interface ArtCandidate {
+  image_url: string;
+  preview_url: string | null;
+  page_url: string | null;
+  title: string | null;
+  source: string;
+}
+
+export interface ArtSearch {
+  query: string;
+  candidates: ArtCandidate[];
+}

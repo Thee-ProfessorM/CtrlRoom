@@ -14,10 +14,11 @@ import {
   Database,
   LifeBuoy,
   X,
+  Image as ImageIcon,
 } from "lucide-react";
 import type { CategoryRules, Collection, DuplicateGroup, Library, LibraryItem, Patch, Plan, Status, TxnReport } from "./api";
 import { api, errText, when } from "./api";
-import { matches, sortItems, type SortKey } from "./search";
+import { isPending, matches, sortItems, type SortKey } from "./search";
 import { Gallery } from "./components/Gallery";
 import { Sidebar, type Section } from "./components/Sidebar";
 import { Inspector } from "./components/Inspector";
@@ -26,6 +27,7 @@ import { BackupsView } from "./components/BackupsView";
 import { DuplicatesView } from "./components/DuplicatesView";
 import { SettingsDialog } from "./components/SettingsDialog";
 import { Setup } from "./components/Setup";
+import { ArtFinder } from "./components/ArtFinder";
 import { Modal, Spinner, invalidateThumb } from "./components/ui";
 
 type Toast = { id: number; text: string; tone: "ok" | "bad" };
@@ -39,6 +41,9 @@ export default function App() {
   const [section, setSection] = useState<Section>({ type: "all" });
   const [query, setQuery] = useState("");
   const [sort, setSort] = useState<SortKey>("name");
+  const [desc, setDesc] = useState(false);
+  const [only, setOnly] = useState<"all" | "pending" | "uncategorized">("all");
+  const [artQueue, setArtQueue] = useState<LibraryItem[] | null>(null);
   const [view, setView] = useState<"grid" | "list">("grid");
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [anchor, setAnchor] = useState<string | null>(null);
@@ -109,7 +114,7 @@ export default function App() {
   });
 
   const items = lib?.items ?? [];
-  const visible = useMemo(() => {
+  const matching = useMemo(() => {
     const inSection = (i: LibraryItem) => {
       switch (section.type) {
         case "favorites":
@@ -130,8 +135,29 @@ export default function App() {
           return true;
       }
     };
-    return sortItems(items.filter((i) => inSection(i) && matches(i, query)), section.type === "recent" ? "added" : sort);
-  }, [items, section, query, sort]);
+    return items.filter((i) => inSection(i) && matches(i, query));
+  }, [items, section, query]);
+  const pendingCount = useMemo(() => matching.filter(isPending).length, [matching]);
+  const uncatCount = useMemo(() => matching.filter((i) => !i.category).length, [matching]);
+  const visible = useMemo(() => {
+    const keep = only === "pending" ? isPending : only === "uncategorized" ? (i: LibraryItem) => !i.category : () => true;
+    return sortItems(matching.filter(keep), section.type === "recent" ? "added" : sort, section.type === "recent" ? false : desc);
+  }, [matching, only, section, sort, desc]);
+  const openArtFinder = () => {
+    const base = selected.size > 0 ? visible.filter((i) => selected.has(i.entry_id)) : visible.filter((i) => !i.has_thumbnail && !i.has_custom_artwork);
+    if (base.length === 0) {
+      notify("Every plugin in this list already has a picture. Select plugins first to replace theirs.");
+      return;
+    }
+    setArtQueue(base);
+  };
+  const onSort = (k: SortKey) => {
+    if (k === sort) setDesc((d) => !d);
+    else {
+      setSort(k);
+      setDesc(false);
+    }
+  };
 
   const selectedItems = useMemo(() => items.filter((i) => selected.has(i.entry_id)), [items, selected]);
 
@@ -255,7 +281,6 @@ export default function App() {
   }
 
   const flRunning = status.fl_running;
-  const uncategorized = items.filter((i) => !i.category).length;
   const catOrder = {
     effect: status.layout.effect_categories.map((c) => c.name),
     generator: status.layout.generator_categories.map((c) => c.name),
@@ -349,6 +374,11 @@ export default function App() {
             <div className="h-11 flex-none flex items-center gap-3 px-4 border-b border-line">
               <span className="font-semibold">{sectionTitle(section, collections)}</span>
               <span className="text-mute text-xs">{visible.length} plugins</span>
+              {only !== "all" && (
+                <button className="flex items-center gap-1 text-xs text-accent hover:text-fg" onClick={() => setOnly("all")} title="Show everything again">
+                  Only {only === "pending" ? "pending changes" : "uncategorized"} <X size={12} />
+                </button>
+              )}
               {selected.size > 0 && (
                 <span className="text-xs text-accent">
                   {selected.size} selected
@@ -362,13 +392,28 @@ export default function App() {
               )}
               <div className="flex-1" />
               <label className="text-xs text-mute">Sort</label>
-              <select className="field !w-auto !h-7 !py-0" value={sort} onChange={(e) => setSort(e.target.value as SortKey)}>
-                <option value="name">Name</option>
+              <select
+                className="field !w-auto !h-7 !py-0"
+                value={sort}
+                onChange={(e) => {
+                  setSort(e.target.value as SortKey);
+                  setDesc(false);
+                }}
+              >
+                <option value="name">Name (A to Z)</option>
                 <option value="manufacturer">Manufacturer</option>
                 <option value="category">Category</option>
+                <option value="format">Format</option>
+                <option value="status">Status</option>
                 <option value="added">Date added</option>
                 <option value="favorites">Favorites first</option>
               </select>
+              <button className="btn !h-7 !px-2 text-xs" onClick={() => setDesc((d) => !d)} title="Flip the order">
+                {desc ? "Z to A" : "A to Z"}
+              </button>
+              <button className="btn !h-7 text-xs" onClick={openArtFinder} title="Find a picture for each plugin that has none">
+                <ImageIcon size={14} /> Find pictures
+              </button>
               <div className="flex rounded-md border border-line overflow-hidden">
                 {(["grid", "list"] as const).map((v) => (
                   <button
@@ -399,7 +444,7 @@ export default function App() {
               }}
             />
           ) : (
-            <Gallery items={visible} view={view} selected={selected} onSelect={onSelect} onFavorite={(i) => patch([i.entry_id], { favorite: !i.favorite })} artVersion={artVersion} />
+            <Gallery items={visible} view={view} sort={sort} desc={desc} onSort={onSort} selected={selected} onSelect={onSelect} onFavorite={(i) => patch([i.entry_id], { favorite: !i.favorite })} artVersion={artVersion} />
           )}
         </main>
 
@@ -423,6 +468,7 @@ export default function App() {
                 notify(errText(e), "bad");
               }
             }}
+            onFindArt={(ids) => setArtQueue(items.filter((i) => ids.includes(i.entry_id)))}
             onCollection={(id, add, remove) =>
               api.setCollectionMembers(id, add, remove).then(setCollections).then(() => api.library().then(afterLibrary))
             }
@@ -434,9 +480,9 @@ export default function App() {
       {/* Status bar */}
       <footer className="h-7 flex-none flex items-center gap-5 px-4 bg-side border-t border-line text-[11px] text-mute">
         <span>Total <b className="text-fg font-medium">{items.length}</b></span>
-        <span>Matching <b className="text-fg font-medium">{visible.length}</b></span>
-        <span>Pending changes <b className={lib.pending_changes ? "text-accent font-medium" : "text-fg font-medium"}>{lib.pending_changes}</b></span>
-        <span>Uncategorized <b className={uncategorized ? "text-warn font-medium" : "text-fg font-medium"}>{uncategorized}</b></span>
+        <FootFilter on={only === "all"} onClick={() => setOnly("all")} label="Matching" count={matching.length} title="Show everything that matches your search" />
+        <FootFilter on={only === "pending"} onClick={() => setOnly(only === "pending" ? "all" : "pending")} label="Pending changes" count={pendingCount} tone={pendingCount ? "text-accent" : ""} title="Show only plugins that will move or be renamed" />
+        <FootFilter on={only === "uncategorized"} onClick={() => setOnly(only === "uncategorized" ? "all" : "uncategorized")} label="Uncategorized" count={uncatCount} tone={uncatCount ? "text-warn" : ""} title="Show only plugins with no category yet" />
         <span>Last scan {when(lib.last_scan)}</span>
         <span className="flex-1" />
         <span className="flex items-center gap-1.5 truncate max-w-[45%]" title={status.db_path ?? ""}>
@@ -446,6 +492,21 @@ export default function App() {
         </span>
       </footer>
 
+      {artQueue && (
+        <ArtFinder
+          queue={artQueue}
+          artVersion={artVersion}
+          onSaved={(id) => {
+            invalidateThumb(id);
+            setArtVersion((v) => ({ ...v, [id]: (v[id] ?? 0) + 1 }));
+            api.library().then(afterLibrary).catch(() => {});
+          }}
+          onClose={() => {
+            setArtQueue(null);
+            api.library().then(afterLibrary).catch(() => {});
+          }}
+        />
+      )}
       {plan && <PreviewDialog plan={plan} flRunning={flRunning} onClose={() => setPlan(null)} onApplied={afterTxn} />}
       {showSettings && (
         <SettingsDialog
@@ -497,6 +558,19 @@ export default function App() {
         ))}
       </div>
     </div>
+  );
+}
+
+function FootFilter({ on, onClick, label, count, tone = "", title }: { on: boolean; onClick: () => void; label: string; count: number; tone?: string; title: string }) {
+  return (
+    <button
+      className={`h-5 px-2 -mx-1 rounded flex items-center gap-1 ${on ? "bg-accent/15 text-fg ring-1 ring-accent/50" : "hover:bg-card hover:text-fg"}`}
+      onClick={onClick}
+      title={title}
+      aria-pressed={on}
+    >
+      {label} <b className={`font-medium ${tone || "text-fg"}`}>{count}</b>
+    </button>
   );
 }
 

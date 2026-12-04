@@ -645,3 +645,60 @@ fn real_style_layout_numbered_with_icons() {
     let again = e.plan().unwrap();
     assert!(!again.has_changes(), "{:?}", again.items.iter().filter(|i| i.status != ItemStatus::Unchanged).map(|i| &i.name).collect::<Vec<_>>());
 }
+
+/// Pictures that VST3 plugins ship with are shown, read only. Pictures picked online are
+/// saved only in CtrlRoom's own folder, and only real images are accepted.
+#[test]
+fn plugin_pictures_from_vst3_and_online() {
+    use ctrlroom_core::fst;
+    let tmp = tempfile::tempdir().unwrap();
+    let db = tmp.path().join("Plugin database");
+    let bundle = tmp.path().join("VST3").join("Maker").join("Shiny.vst3");
+    let snaps = bundle.join("Contents/Resources/Snapshots");
+    fs::create_dir_all(&snaps).unwrap();
+    let png = [0x89, b'P', b'N', b'G', 0x0D, 0x0A, 0x1A, 0x0A, 1, 2, 3];
+    fs::write(snaps.join("ID_snapshot.png"), png).unwrap();
+    let bundle_before = tree_bytes(&bundle);
+    fs::create_dir_all(db.join("Effects")).unwrap();
+    fs::create_dir_all(db.join("Generators")).unwrap();
+    let path = bundle.to_string_lossy().to_string();
+    fs::write(db.join("Effects/Shiny.fst"), fst::build("Shiny", Some("Maker Shiny"), Some(&path), Some("Maker"))).unwrap();
+    fs::write(db.join("Effects/Plain.fst"), fst::build("Plain", Some("Plain"), None, Some("Other"))).unwrap();
+
+    let mut e = Engine::open(AppPaths::at(tmp.path().join("data")), Box::new(FakeHost::default())).unwrap();
+    e.set_db_path(&db).unwrap();
+    e.scan().unwrap();
+    let lib = e.library().unwrap();
+    let shiny = item(&lib, "Shiny").clone();
+    let plain = item(&lib, "Plain").clone();
+    assert!(shiny.has_thumbnail);
+    assert!(!plain.has_thumbnail);
+    assert!(e.thumbnail(&shiny.c.entry_id).unwrap().unwrap().starts_with("data:image/png;base64,"));
+    assert_eq!(e.missing_art().unwrap(), vec![plain.c.entry_id.clone()]);
+    assert_eq!(e.art_query(&plain.c.entry_id).unwrap(), "Image-Line Plain plugin");
+
+    // Not a picture: refused. A picture: saved in CtrlRoom's data folder.
+    let db_before = tree_bytes(&db);
+    assert!(e.save_artwork_bytes(&plain.c.entry_id, b"<html>nope</html>").is_err());
+    e.save_artwork_bytes(&plain.c.entry_id, &png).unwrap();
+    assert!(e.library().unwrap().items.iter().find(|i| i.c.entry_id == plain.c.entry_id).unwrap().has_custom_artwork);
+    assert!(e.missing_art().unwrap().is_empty());
+    assert_eq!(tree_bytes(&db), db_before, "FL Studio folder unchanged");
+    assert_eq!(tree_bytes(&bundle), bundle_before, "plugin bundle unchanged");
+}
+
+fn tree_bytes(root: &Path) -> BTreeMap<PathBuf, Vec<u8>> {
+    let mut out = BTreeMap::new();
+    let mut stack = vec![root.to_path_buf()];
+    while let Some(d) = stack.pop() {
+        for ent in fs::read_dir(&d).unwrap().flatten() {
+            let p = ent.path();
+            if p.is_dir() {
+                stack.push(p);
+            } else {
+                out.insert(p.strip_prefix(root).unwrap().to_path_buf(), fs::read(&p).unwrap());
+            }
+        }
+    }
+    out
+}

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { Star, RotateCcw, ImagePlus, ImageOff, FolderOpen, ArrowRight, X, Plus } from "lucide-react";
+import { Star, RotateCcw, ImagePlus, Globe, ImageOff, FolderOpen, ArrowRight, X, Plus } from "lucide-react";
 import { open } from "@tauri-apps/plugin-dialog";
 import type { CategoryRules, Collection, LibraryItem, Mode, Patch } from "../api";
 import { SOURCE_LABEL } from "../api";
@@ -15,6 +15,7 @@ interface Props {
   onPatch: (ids: string[], patch: Patch) => void;
   onReset: (ids: string[]) => void;
   onArtwork: (id: string, path: string | null) => void;
+  onFindArt: (ids: string[]) => void;
   onCollection: (id: number, add: string[], remove: string[]) => void;
   artVersion: Record<string, number>;
 }
@@ -25,7 +26,7 @@ function useDraft(value: string) {
   return [v, setV] as const;
 }
 
-export function Inspector({ items, all, rules, extraCategories, mode, collections, onPatch, onReset, onArtwork, onCollection, artVersion }: Props) {
+export function Inspector({ items, all, rules, extraCategories, mode, collections, onPatch, onReset, onArtwork, onFindArt, onCollection, artVersion }: Props) {
   const ids = useMemo(() => items.map((i) => i.entry_id), [items]);
   const first = items[0];
   const kinds = new Set(items.map((i) => i.kind));
@@ -277,6 +278,9 @@ export function Inspector({ items, all, rules, extraCategories, mode, collection
                 }}
               >
                 <ImagePlus size={14} /> Use my own image
+              </button>
+              <button className="btn" onClick={() => onFindArt([first.entry_id])}>
+                <Globe size={14} /> Find a picture online
               </button>
               {first.has_custom_artwork && (
                 <button className="btn" onClick={() => onArtwork(first.entry_id, null)}>

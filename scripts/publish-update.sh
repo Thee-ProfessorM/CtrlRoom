@@ -1,41 +1,40 @@
 #!/usr/bin/env bash
-# Publish a CtrlRoom update so "Check for updates" in the app finds it.
+# Publish a CtrlRoom update so "Update now" in the app finds it.
 #
 # 1. Bump the version (src-tauri/tauri.conf.json, package.json, Cargo.toml) and push to main.
-# 2. Wait for the "Windows build" run to pass. It signs the installer with the
-#    TAURI_SIGNING_PRIVATE_KEY secret and uploads the "CtrlRoom-update" files.
-# 3. Run: scripts/publish-update.sh <run id> "Short notes for the user"
+# 2. The "Windows build" workflow signs the installer with the TAURI_SIGNING_PRIVATE_KEY
+#    secret and force-pushes the signed files to the private branch "update-out".
+# 3. Run: scripts/publish-update.sh "Short notes for the user"
 #
-# This copies those files into a release on the public repo CtrlRoom-updates.
-# The source code stays private. Only the installer, its signature and latest.json go public.
+# This copies the installer, its signature and latest.json into the public repo
+# Thee-ProfessorM/CtrlRoom-updates (plain files, no releases). The app reads
+# https://raw.githubusercontent.com/Thee-ProfessorM/CtrlRoom-updates/main/latest.json
+# Source code stays private.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-SRC_REPO="Thee-ProfessorM/CtrlRoom"
-UPDATES_REPO="Thee-ProfessorM/CtrlRoom-updates"
-RUN="${1:?run id of a passing Windows build}"
-NOTES="${2:-Bug fixes and improvements.}"
+NOTES="${1:-Bug fixes and improvements.}"
+UPDATES_DIR="${UPDATES_DIR:-$(cd .. && pwd)/ctrlroom-updates}"
+WANT=$(python3 -c 'import json;print(json.load(open("src-tauri/tauri.conf.json"))["version"])')
 
 WORK=$(mktemp -d)
-AID=$(gh api "repos/$SRC_REPO/actions/runs/$RUN/artifacts" --jq '.artifacts[] | select(.name=="CtrlRoom-update") | .id')
-[ -n "$AID" ] || { echo "No CtrlRoom-update files in run $RUN. Is the signing key secret set?"; exit 1; }
-gh api "repos/$SRC_REPO/actions/artifacts/$AID/zip" > "$WORK/update.zip"
-python3 -c "import zipfile,sys;zipfile.ZipFile(sys.argv[1]).extractall(sys.argv[2])" "$WORK/update.zip" "$WORK"
-
-# Put the notes into latest.json.
-python3 - "$WORK/latest.json" "$NOTES" <<'PY'
-import json, sys
-p, notes = sys.argv[1:]
-d = json.load(open(p)); d["notes"] = notes
-json.dump(d, open(p, "w"), indent=2)
-PY
+git fetch -q --depth 1 origin update-out
+git --work-tree="$WORK" checkout FETCH_HEAD -- .
+git reset -q
 VERSION=$(python3 -c 'import json,sys;print(json.load(open(sys.argv[1]))["version"])' "$WORK/latest.json")
+[ "$VERSION" = "$WANT" ] || { echo "update-out has $VERSION, expected $WANT. Wait for the Windows build."; exit 1; }
 EXE="CtrlRoom_${VERSION}_x64-setup.exe"
-for f in "$EXE" "$EXE.sig" latest.json; do [ -f "$WORK/$f" ] || { echo "Missing $f"; exit 1; }; done
 
-RID=$(gh api -X POST "repos/$UPDATES_REPO/releases" -f tag_name="v$VERSION" -f name="CtrlRoom $VERSION" -f body="$NOTES" --jq .id)
-for f in "$EXE" "$EXE.sig" latest.json; do
-  gh api -X POST "https://uploads.github.com/repos/$UPDATES_REPO/releases/$RID/assets?name=$f" \
-    -H "Content-Type: application/octet-stream" --input "$WORK/$f" --jq .browser_download_url
-done
+[ -d "$UPDATES_DIR/.git" ] || git clone -q https://github.com/Thee-ProfessorM/ctrlroom-updates "$UPDATES_DIR"
+git -C "$UPDATES_DIR" pull -q --ff-only || true
+mkdir -p "$UPDATES_DIR/releases"
+cp "$WORK/$EXE" "$WORK/$EXE.sig" "$UPDATES_DIR/releases/"
+python3 - "$WORK/latest.json" "$NOTES" > "$UPDATES_DIR/latest.json" <<'PY'
+import json, sys
+d = json.load(open(sys.argv[1])); d["notes"] = sys.argv[2]
+print(json.dumps(d, indent=2))
+PY
+git -C "$UPDATES_DIR" add -A
+git -C "$UPDATES_DIR" commit -q -m "CtrlRoom $VERSION"
+git -C "$UPDATES_DIR" push -q origin main
 echo "Published CtrlRoom $VERSION"

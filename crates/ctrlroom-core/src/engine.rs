@@ -478,6 +478,24 @@ impl Engine {
             .collect())
     }
 
+    /// Plugins with no category that the user has not set by hand: the ones worth looking up online.
+    pub fn lookup_targets(&self) -> Vec<String> {
+        self.cls.iter().filter(|c| c.category.is_none() && !c.overridden && !c.hidden).map(|c| c.entry_id.clone()).collect()
+    }
+
+    /// Words to search the web for, to learn what a plugin does.
+    pub fn lookup_query(&self, id: &str) -> Result<String> {
+        let c = self.cls.iter().find(|c| c.entry_id == id).ok_or_else(|| anyhow!("unknown entry"))?;
+        Ok(crate::lookup::search_query(&c.display_name, c.manufacturer.as_deref()))
+    }
+
+    /// Turn web search results into a suggested category. Nothing is saved here.
+    pub fn lookup_suggest(&self, id: &str, hits: &[crate::lookup::WebHit]) -> Result<Option<crate::lookup::Suggestion>> {
+        let c = self.cls.iter().find(|c| c.entry_id == id).ok_or_else(|| anyhow!("unknown entry"))?;
+        let allowed: Vec<String> = self.rules.categories_for(c.kind).iter().map(|d| d.name.clone()).collect();
+        Ok(crate::lookup::suggest(c.kind, &c.display_name, hits, &allowed))
+    }
+
     pub fn collections(&self) -> Result<Vec<Collection>> {
         self.store.collections()
     }

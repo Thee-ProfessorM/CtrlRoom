@@ -15,6 +15,7 @@ import {
   LifeBuoy,
   X,
   Image as ImageIcon,
+  Globe,
 } from "lucide-react";
 import type { CategoryRules, Collection, DuplicateGroup, Library, LibraryItem, Patch, Plan, Status, TxnReport } from "./api";
 import { api, errText, when } from "./api";
@@ -29,6 +30,7 @@ import { SettingsDialog } from "./components/SettingsDialog";
 import { Setup } from "./components/Setup";
 import { ArtFinder } from "./components/ArtFinder";
 import { UpdateBanner, useUpdates } from "./components/Updates";
+import { LookupDialog } from "./components/LookupDialog";
 import { Modal, Spinner, invalidateThumb } from "./components/ui";
 
 type Toast = { id: number; text: string; tone: "ok" | "bad" };
@@ -45,6 +47,7 @@ export default function App() {
   const [desc, setDesc] = useState(false);
   const [only, setOnly] = useState<"all" | "pending" | "uncategorized">("all");
   const [artQueue, setArtQueue] = useState<LibraryItem[] | null>(null);
+  const [lookupItems, setLookupItems] = useState<LibraryItem[] | null>(null);
   const [view, setView] = useState<"grid" | "list">("grid");
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [anchor, setAnchor] = useState<string | null>(null);
@@ -154,6 +157,15 @@ export default function App() {
       return;
     }
     setArtQueue(base);
+  };
+  const openLookup = () => {
+    const pool = selected.size > 0 ? visible.filter((i) => selected.has(i.entry_id)) : visible;
+    const unknown = pool.filter((i) => !i.category && !i.overridden);
+    if (unknown.length === 0) {
+      notify("Every plugin here already has a category.");
+      return;
+    }
+    setLookupItems(unknown);
   };
   const onSort = (k: SortKey) => {
     if (k === sort) setDesc((d) => !d);
@@ -416,6 +428,11 @@ export default function App() {
               <button className="btn !h-7 !px-2 text-xs" onClick={() => setDesc((d) => !d)} title="Flip the order">
                 {desc ? "Z to A" : "A to Z"}
               </button>
+              {visible.some((i) => !i.category && !i.overridden) && (
+                <button className="btn !h-7 text-xs" onClick={openLookup} title="Search the web to work out what unknown plugins do">
+                  <Globe size={14} /> Look up unknown
+                </button>
+              )}
               <button className="btn !h-7 text-xs" onClick={openArtFinder} title="Find a picture for each plugin that has none">
                 <ImageIcon size={14} /> Find pictures
               </button>
@@ -509,6 +526,28 @@ export default function App() {
           onClose={() => {
             setArtQueue(null);
             api.library().then(afterLibrary).catch(() => {});
+          }}
+        />
+      )}
+      {lookupItems && rules && (
+        <LookupDialog
+          items={lookupItems}
+          categories={{
+            effect: rules.effect_categories.map((c) => c.name),
+            generator: rules.generator_categories.map((c) => c.name),
+          }}
+          onClose={() => setLookupItems(null)}
+          onUse={async (picks) => {
+            try {
+              const groups = new Map<string, string[]>();
+              for (const p of picks) groups.set(p.category, [...(groups.get(p.category) ?? []), p.id]);
+              let l: Library | null = null;
+              for (const [category, ids] of groups) l = await api.update(ids, { category });
+              if (l) afterLibrary(l);
+              notify(`${picks.length} plugin${picks.length === 1 ? "" : "s"} sorted. Use Preview Changes to see them before anything moves.`);
+            } catch (e) {
+              notify(errText(e), "bad");
+            }
           }}
         />
       )}

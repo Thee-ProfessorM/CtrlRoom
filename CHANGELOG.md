@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.1.4 (2026-12-04)
+
+- Look up unknown: CtrlRoom searches the web for plugins it doesn't recognize and suggests a category, with a quote from what it found. You check the ones that look right. They become pending changes, so nothing moves until you Preview and Apply.
+- First update delivered through the app's "Update now" button.
+
+## 0.1.3 (2026-12-04)
+
+- CtrlRoom can update itself. It checks for a new version when it opens and shows "Update now". Updates are signed, and CtrlRoom refuses one that isn't.
+
 ## 0.1.2 (2026-12-04)
 
 Plugin pictures and an easier list.

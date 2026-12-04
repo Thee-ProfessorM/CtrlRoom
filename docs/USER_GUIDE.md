@@ -79,6 +79,14 @@ You can also drag plugins onto a category, manufacturer or collection on the lef
 
 Your corrections are saved and always win. They stay when you scan again. "Restore automatic classification" undoes your correction.
 
+## Unknown plugins
+
+When a plugin has no category, click Look up unknown above the list. CtrlRoom searches the web for each one's name and suggests a category, with a short quote from what it found. Check the ones that look right, change any you disagree with, then click Use checked categories. They become pending changes. Nothing moves in FL Studio until you Preview and Apply.
+
+## Updates
+
+CtrlRoom checks for a new version each time it opens. When one is ready, a bar at the top says so. Click Update now. CtrlRoom downloads it, checks its signature, installs it and opens again. Your settings, pictures and backups stay. You can also check in Settings, under Updates.
+
 ## Plugin pictures
 
 Each plugin shows a picture when CtrlRoom can find one. It uses, in order: a picture you chose, FL Studio's own thumbnail, then the picture a VST3 plugin ships with.

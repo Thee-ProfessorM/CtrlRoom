@@ -702,3 +702,28 @@ fn tree_bytes(root: &Path) -> BTreeMap<PathBuf, Vec<u8>> {
     }
     out
 }
+
+/// Unknown plugins can be looked up online. The suggestion saves nothing by itself.
+#[test]
+fn web_lookup_suggests_without_saving() {
+    use ctrlroom_core::lookup::WebHit;
+    let tmp = tempfile::tempdir().unwrap();
+    let db = tmp.path().join("Plugin database");
+    fs::create_dir_all(db.join("Effects")).unwrap();
+    fs::create_dir_all(db.join("Generators")).unwrap();
+    fs::write(db.join("Effects/Zqx Fermenter.fst"), ctrlroom_core::fst::build("Zqx Fermenter", Some("Zqx Fermenter"), Some(r"C:\VST3\Zqx Fermenter.vst3"), Some("Zqx Labs"))).unwrap();
+    let mut e = Engine::open(AppPaths::at(tmp.path().join("data")), Box::new(FakeHost::default())).unwrap();
+    e.set_db_path(&db).unwrap();
+    e.scan().unwrap();
+    let lib = e.library().unwrap();
+    let it = item(&lib, "Zqx Fermenter").clone();
+    assert!(it.c.category.is_none());
+    assert_eq!(e.lookup_targets(), vec![it.c.entry_id.clone()]);
+    assert!(e.lookup_query(&it.c.entry_id).unwrap().contains("Fermenter"));
+    let h = |t: &str, s: &str| WebHit { title: t.into(), snippet: s.into(), url: "https://example.com".into() };
+    let hits = vec![h("Fermenter - shimmer reverb", "Fermenter reverb plugin"), h("Fermenter review", "a big reverb")];
+    let s = e.lookup_suggest(&it.c.entry_id, &hits).unwrap().unwrap();
+    assert_eq!(s.category, "Reverb");
+    // Still uncategorized until the user accepts it.
+    assert!(item(&e.library().unwrap(), "Zqx Fermenter").c.category.is_none());
+}

@@ -16,6 +16,7 @@ pub mod engine;
 pub mod env;
 pub mod fst;
 pub mod inventory;
+pub mod lookup;
 pub mod model;
 pub mod nfo;
 pub mod plan;

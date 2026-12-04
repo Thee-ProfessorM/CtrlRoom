@@ -271,6 +271,36 @@ async fn art_accept(state: State<'_, Shared>, id: String, urls: Vec<String>) -> 
     with(&state, move |e| e.save_artwork_bytes(&id, &bytes)).await
 }
 
+#[derive(serde::Serialize)]
+struct Lookup {
+    query: String,
+    hits: Vec<ctrlroom_core::lookup::WebHit>,
+    suggestion: Option<ctrlroom_core::lookup::Suggestion>,
+}
+
+/// Search the web for a plugin's name and suggest a category. Saves nothing.
+#[tauri::command]
+async fn lookup_category(state: State<'_, Shared>, id: String) -> R<Lookup> {
+    let i = id.clone();
+    let query = with(&state, move |e| e.lookup_query(&i)).await?;
+    let q = query.clone();
+    let hits = tauri::async_runtime::spawn_blocking(move || {
+        let html = http_get(&ctrlroom_core::lookup::bing_web_url(&q), 8 * 1024 * 1024)?;
+        Ok::<_, anyhow::Error>(ctrlroom_core::lookup::parse_bing_web(&String::from_utf8_lossy(&html), 10))
+    })
+    .await
+    .map_err(|e| e.to_string())?
+    .map_err(err)?;
+    let h = hits.clone();
+    let suggestion = with(&state, move |e| e.lookup_suggest(&id, &h)).await?;
+    Ok(Lookup { query, hits, suggestion })
+}
+
+#[tauri::command]
+async fn lookup_targets(state: State<'_, Shared>) -> R<Vec<String>> {
+    with(&state, |e| Ok(e.lookup_targets())).await
+}
+
 #[tauri::command]
 async fn missing_art(state: State<'_, Shared>) -> R<Vec<String>> {
     with(&state, |e| e.missing_art()).await
@@ -379,6 +409,8 @@ pub fn run() {
             art_preview,
             art_accept,
             missing_art,
+            lookup_category,
+            lookup_targets,
             categories,
             collections,
             create_collection,

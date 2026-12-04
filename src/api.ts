@@ -248,6 +248,8 @@ export const api = {
   artPreview: (url: string) => invoke<string>("art_preview", { url }),
   artAccept: (id: string, urls: string[]) => invoke<void>("art_accept", { id, urls }),
   missingArt: () => invoke<string[]>("missing_art"),
+  lookupCategory: (id: string) => invoke<LookupResult>("lookup_category", { id }),
+  lookupTargets: () => invoke<string[]>("lookup_targets"),
   categories: () => invoke<CategoryRules>("categories"),
   collections: () => invoke<Collection[]>("collections"),
   createCollection: (name: string, ids: string[]) => invoke<Collection[]>("create_collection", { name, ids }),
@@ -302,4 +304,25 @@ export interface ArtCandidate {
 export interface ArtSearch {
   query: string;
   candidates: ArtCandidate[];
+}
+
+export interface WebHit {
+  title: string;
+  snippet: string;
+  url: string;
+}
+
+export interface Suggestion {
+  category: string;
+  confidence: number;
+  words: string[];
+  evidence: string;
+  source_url: string;
+  other: string | null;
+}
+
+export interface LookupResult {
+  query: string;
+  hits: WebHit[];
+  suggestion: Suggestion | null;
 }

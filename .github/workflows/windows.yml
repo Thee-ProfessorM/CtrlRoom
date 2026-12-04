@@ -31,7 +31,34 @@ jobs:
         run: npm run typecheck
 
       - name: Build CtrlRoom installer
-        run: npx tauri build
+        shell: bash
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        run: |
+          # Signed update files need the key secret. Without it, build a plain installer.
+          if [ -n "$TAURI_SIGNING_PRIVATE_KEY" ]; then
+            npx tauri build
+          else
+            npx tauri build --config '{"bundle":{"createUpdaterArtifacts":false}}'
+          fi
+
+      - name: Write update manifest
+        shell: bash
+        run: |
+          if ls target/release/bundle/nsis/*.sig >/dev/null 2>&1; then
+            python scripts/update_manifest.py target/release/bundle/nsis > target/release/bundle/nsis/latest.json
+          fi
+
+      - name: Upload update files
+        uses: actions/upload-artifact@v4
+        with:
+          name: CtrlRoom-update
+          path: |
+            target/release/bundle/nsis/*.exe
+            target/release/bundle/nsis/*.sig
+            target/release/bundle/nsis/latest.json
+          if-no-files-found: ignore
 
       - name: Upload installer
         uses: actions/upload-artifact@v4

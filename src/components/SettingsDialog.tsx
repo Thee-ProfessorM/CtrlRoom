@@ -5,6 +5,7 @@ import { revealItemInDir } from "@tauri-apps/plugin-opener";
 import type { Candidate, FolderDef, Kind, LayoutSettings, Mode, Status } from "../api";
 import { api, errText, FOLDER_ICONS } from "../api";
 import { Modal, Toggle, Spinner } from "./ui";
+import { UpdatesSection, type Updates } from "./Updates";
 
 const MODES: { id: Mode; title: string; text: string; example: string }[] = [
   { id: "category", title: "Category", text: "Folders by type of plugin.", example: "Effects / 02 - Dynamics / The Glue" },
@@ -19,12 +20,16 @@ export function SettingsDialog({
   onLayout,
   onDbChanged,
   notify,
+  updates,
+  busy,
 }: {
   status: Status;
   onClose: () => void;
   onLayout: (l: LayoutSettings) => Promise<void>;
   onDbChanged: () => void;
   notify: (m: string, tone?: "ok" | "bad") => void;
+  updates: Updates;
+  busy: boolean;
 }) {
   const [layout, setLayout] = useState<LayoutSettings>(status.layout);
   const [kind, setKind] = useState<Kind>("effect");
@@ -206,6 +211,8 @@ export function SettingsDialog({
           </div>
         ))}
       </section>
+
+      <UpdatesSection u={updates} busy={busy} />
 
       <section>
         <h3 className="font-semibold mb-2">Backups and app data</h3>

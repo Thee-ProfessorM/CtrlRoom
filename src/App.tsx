@@ -28,6 +28,7 @@ import { DuplicatesView } from "./components/DuplicatesView";
 import { SettingsDialog } from "./components/SettingsDialog";
 import { Setup } from "./components/Setup";
 import { ArtFinder } from "./components/ArtFinder";
+import { UpdateBanner, useUpdates } from "./components/Updates";
 import { Modal, Spinner, invalidateThumb } from "./components/ui";
 
 type Toast = { id: number; text: string; tone: "ok" | "bad" };
@@ -54,6 +55,8 @@ export default function App() {
   const [toasts, setToasts] = useState<Toast[]>([]);
   const [artVersion, setArtVersion] = useState<Record<string, number>>({});
   const searchRef = useRef<HTMLInputElement>(null);
+  // Never install an update while CtrlRoom is scanning, planning or applying.
+  const updates = useUpdates(!!busy || !!plan);
 
   const notify = useCallback((text: string, tone: "ok" | "bad" = "ok") => {
     const id = Date.now() + Math.random();
@@ -84,6 +87,7 @@ export default function App() {
 
   // Start-up.
   useEffect(() => {
+    setTimeout(() => updates.runCheck(true), 4000);
     (async () => {
       const s = await api.status();
       setStatus(s);
@@ -343,6 +347,7 @@ export default function App() {
         </button>
       </header>
 
+      <UpdateBanner u={updates} busy={!!busy || !!plan} />
       {flRunning.length > 0 && (
         <div className="flex-none flex items-center gap-2 px-4 h-8 bg-warn/10 border-b border-warn/30 text-warn text-xs">
           <TriangleAlert size={13} /> FL Studio is open. You can browse and plan, but close FL Studio before applying changes.
@@ -512,6 +517,8 @@ export default function App() {
         <SettingsDialog
           status={status}
           onClose={() => setShowSettings(false)}
+          updates={updates}
+          busy={!!busy || !!plan}
           onLayout={async (l) => {
             afterLibrary(await api.setLayout(l));
             await refreshStatus();

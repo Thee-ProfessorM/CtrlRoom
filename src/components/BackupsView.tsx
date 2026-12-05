@@ -106,7 +106,7 @@ export function BackupsView({ flRunning, onChanged, notify }: { flRunning: strin
                   <button className="btn" disabled={!!busy} title="Check that every file in this backup is intact" onClick={() => run("v" + b.id, async () => setChecked({ ...checked, [b.id]: await api.verifyBackup(b.id) }))}>
                     {busy === "v" + b.id ? <Spinner /> : <ShieldCheck size={14} />}
                   </button>
-                  <button className="btn" title="Show in File Explorer" onClick={() => revealItemInDir(b.location).catch((e) => notify(errText(e), "bad"))}>
+                  <button className="btn" title="Show the backup folder" onClick={() => revealItemInDir(b.location).catch((e) => notify(errText(e), "bad"))}>
                     <FolderOpen size={14} />
                   </button>
                   <button

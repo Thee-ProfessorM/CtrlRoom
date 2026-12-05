@@ -58,7 +58,7 @@ pub struct RealHost;
 
 pub fn is_fl_process(name: &str) -> bool {
     let n = name.to_lowercase();
-    n == "fl64.exe" || n == "fl.exe" || n == "fl64" || n.starts_with("fl studio") || n == "ilbridge.exe" || n == "flengine_x64.dll"
+    n == "fl64.exe" || n == "fl.exe" || n == "fl64" || n.starts_with("fl studio") || n == "ilbridge.exe" || n == "ilbridge" || n == "flengine_x64.dll" || n == "osxfl"
 }
 
 impl Host for RealHost {

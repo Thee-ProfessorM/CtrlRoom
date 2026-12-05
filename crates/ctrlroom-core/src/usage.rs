@@ -81,7 +81,7 @@ fn add(set: &mut HashSet<String>, s: &str) {
 fn file_stem(path: &str) -> String {
     let last = path.trim_end_matches(['\\', '/']).rsplit(['\\', '/']).next().unwrap_or(path);
     let l = last.to_lowercase();
-    for ext in [".vst3", ".dll", ".clap"] {
+    for ext in [".vst3", ".dll", ".clap", ".vst", ".component"] {
         if l.ends_with(ext) {
             return last[..last.len() - ext.len()].to_string();
         }
@@ -258,5 +258,6 @@ mod tests {
         assert!(read_flp(b"not a project").names.is_empty());
         assert_eq!(file_stem(r"C:\a\X.vst3\Contents\x86_64-win\X.vst3"), "X");
         assert_eq!(file_stem("/x/y/Serum_x64.dll"), "Serum_x64");
+        assert_eq!(file_stem("/Library/Audio/Plug-Ins/Components/Serum.component"), "Serum");
     }
 }

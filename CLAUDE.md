@@ -4,11 +4,11 @@ Persistent summary of the specification. Read this before changing anything.
 
 ## Who it is for
 
-A music producer (not a developer) on Windows 10/11 using FL Studio. Talk in plain, short English. No jargon in user-facing text. Build things for them. Never ask them to edit code.
+A music producer (not a developer) using FL Studio on Windows 10/11 (and Mac since 0.1.6). Talk in plain, short English. No jargon in user-facing text. Build things for them. Never ask them to edit code.
 
 ## What it is
 
-A standalone Windows desktop app that scans, identifies, categorizes and physically reorganizes FL Studio's native Plugin database folders (Effects and Generators), so the organization shows inside FL Studio. Plus a Maschine/Komplete Kontrol-inspired visual browser (no NI branding or assets).
+A standalone Windows and macOS desktop app that scans, identifies, categorizes and physically reorganizes FL Studio's native Plugin database folders (Effects and Generators), so the organization shows inside FL Studio. Plus a Maschine/Komplete Kontrol-inspired visual browser (no NI branding or assets).
 
 Stack: Tauri 2, React, TypeScript, Rust, SQLite, Tailwind 4, Lucide icons, NSIS installer. Local only. No paid services, accounts or cloud AI.
 
@@ -58,4 +58,5 @@ Their favorites use CATEGORY prefixes: COMP, DELAY, EQ, FX, LIMITER, MASTER, REV
 - Engine first, tested on synthetic data (`synth.rs`), then interface.
 - Run `cargo test -p ctrlroom-core` after engine changes. Keep the 35 tests green and add tests for new cases.
 - Keep user docs (`docs/USER_GUIDE.md`) separate from developer docs.
-- Windows builds: GitHub Actions (`.github/workflows/windows.yml`) or `scripts/build-windows.ps1`. Linux cross-build with mingw for quick checks.
+- Builds: GitHub Actions `.github/workflows/build.yml` makes the Windows installer and the Mac app (universal, ad-hoc signed, not notarized: no Apple developer account). Linux cross-build with mingw for quick Windows checks.
+- Updates: bump the version, push, wait for the build, then `scripts/publish-update.sh "notes"` copies signed files to the public CtrlRoom-updates repo. latest.json lists Windows and Mac.

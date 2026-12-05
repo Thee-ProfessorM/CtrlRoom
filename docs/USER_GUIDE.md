@@ -30,6 +30,12 @@ Before every change, CtrlRoom makes a full backup and checks it. You can undo an
 
 If your computer does not have Microsoft Edge WebView2 (almost all Windows 10 and 11 computers do), the installer downloads it for you.
 
+## Install on a Mac
+
+Open CtrlRoom_x.y.z_universal.dmg and drag CtrlRoom into Applications. The first time, macOS may say it can't check the app, because CtrlRoom isn't registered with Apple. Open System Settings, go to Privacy & Security, scroll down and click Open Anyway next to CtrlRoom. You only do this once. Updates after that install with Update now.
+
+On a Mac, CtrlRoom looks for FL Studio's plugin database in Documents, Image-Line, FL Studio, Presets, Plugin database, and for songs in Documents, Image-Line, FL Studio, Projects.
+
 ## First launch
 
 1. CtrlRoom looks for your FL Studio plugin database. It checks your Documents folder, OneDrive and FL Studio's own settings.

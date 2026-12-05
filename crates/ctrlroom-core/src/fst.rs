@@ -84,8 +84,10 @@ fn format_from_path(path: &str) -> Option<String> {
         Some("VST3".into())
     } else if l.ends_with(".clap") {
         Some("CLAP".into())
-    } else if l.ends_with(".dll") {
+    } else if l.ends_with(".dll") || l.ends_with(".vst") {
         Some("VST".into())
+    } else if l.ends_with(".component") {
+        Some("AU".into())
     } else {
         None
     }
@@ -249,6 +251,14 @@ mod tests {
         assert_eq!(i.plugin_name.as_deref(), Some("FabFilter Pro-Q 4"));
         assert_eq!(i.vendor.as_deref(), Some("FabFilter"));
         assert_eq!(i.format.as_deref(), Some("VST3"));
+    }
+
+    #[test]
+    fn mac_paths() {
+        let f = |p: &str| parse(&build("X", Some("X"), Some(p), Some("V"))).format;
+        assert_eq!(f("/Library/Audio/Plug-Ins/Components/Serum.component").as_deref(), Some("AU"));
+        assert_eq!(f("/Library/Audio/Plug-Ins/VST/Serum.vst").as_deref(), Some("VST"));
+        assert_eq!(f("/Library/Audio/Plug-Ins/VST3/Serum.vst3/").as_deref(), Some("VST3"));
     }
 
     #[test]

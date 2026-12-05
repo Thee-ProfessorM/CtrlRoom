@@ -2,7 +2,7 @@
 # Publish a CtrlRoom update so "Update now" in the app finds it.
 #
 # 1. Bump the version (src-tauri/tauri.conf.json, package.json, Cargo.toml) and push to main.
-# 2. The "Windows build" workflow signs the installer with the TAURI_SIGNING_PRIVATE_KEY
+# 2. The "Windows and Mac build" workflow signs the installer with the TAURI_SIGNING_PRIVATE_KEY
 #    secret and force-pushes the signed files to the private branch "update-out".
 # 3. Run: scripts/publish-update.sh "Short notes for the user"
 #
@@ -23,12 +23,12 @@ git --work-tree="$WORK" checkout FETCH_HEAD -- .
 git reset -q
 VERSION=$(python3 -c 'import json,sys;print(json.load(open(sys.argv[1]))["version"])' "$WORK/latest.json")
 [ "$VERSION" = "$WANT" ] || { echo "update-out has $VERSION, expected $WANT. Wait for the Windows build."; exit 1; }
-EXE="CtrlRoom_${VERSION}_x64-setup.exe"
 
 [ -d "$UPDATES_DIR/.git" ] || git clone -q https://github.com/Thee-ProfessorM/ctrlroom-updates "$UPDATES_DIR"
 git -C "$UPDATES_DIR" pull -q --ff-only || true
 mkdir -p "$UPDATES_DIR/releases"
-cp "$WORK/$EXE" "$WORK/$EXE.sig" "$UPDATES_DIR/releases/"
+# Installers and update files for every system the build produced (Windows .exe, Mac .dmg and .app.tar.gz).
+find "$WORK" -maxdepth 1 -type f \( -name "*${VERSION}*" -o -name "*.dmg" \) ! -name latest.json -exec cp {} "$UPDATES_DIR/releases/" \;
 python3 - "$WORK/latest.json" "$NOTES" > "$UPDATES_DIR/latest.json" <<'PY'
 import json, sys
 d = json.load(open(sys.argv[1])); d["notes"] = sys.argv[2]

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.6 (2026-12-05)
+
+- CtrlRoom for Mac (macOS 11 or newer, Apple Silicon and Intel). Finds FL Studio's plugin database in ~/Documents/Image-Line/FL Studio, understands AU, VST and VST3 plugins from /Library/Audio/Plug-Ins, and updates itself like the Windows version.
+
 ## 0.1.5 (2026-12-04)
 
 - Not Used Lately: CtrlRoom reads your FL Studio project files (read only) to see when you last used each plugin. Pick 3 months, 6 months, 1 year, 2 years or never used, check the ones you want gone, and remove them from FL Studio.

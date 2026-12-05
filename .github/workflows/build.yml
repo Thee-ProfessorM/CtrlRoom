@@ -143,6 +143,9 @@ jobs:
       - name: Save signed update files
         run: |
           ls -la out || exit 0
+          # Artifacts keep sub folders (macos/, dmg/). Put every file at the top.
+          find out -mindepth 2 -type f -exec mv {} out/ \;
+          find out -mindepth 1 -type d -empty -delete
           ls out/*.sig >/dev/null 2>&1 || { echo "No signed files"; exit 0; }
           python3 scripts/update_manifest.py out > latest.json
           mv latest.json out/

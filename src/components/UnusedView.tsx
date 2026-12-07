@@ -139,7 +139,7 @@ export function UnusedView({
             </div>
 
             <div className="rounded-lg border border-line overflow-hidden">
-              <div className="grid grid-cols-[28px_minmax(180px,2fr)_minmax(120px,1fr)_130px_90px_120px] gap-3 px-3 h-8 items-center text-[11px] text-mute bg-card">
+              <div className="grid grid-cols-[28px_minmax(180px,2fr)_minmax(120px,1fr)_130px_90px_120px] gap-3 px-3 h-8 items-center text-xs text-mute bg-card">
                 <input
                   type="checkbox"
                   checked={allOn}

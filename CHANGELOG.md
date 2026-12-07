@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- New look. Calmer grey screens, orange only for Apply and your selection, gallery cards that fill the window, and tags only on plugins that need a look (Likely, Guess, Uncategorized). Bigger small text, clearer buttons, and the Apply button shows how many changes are waiting. Everything works the same.
+
 ## 0.1.6 (2026-12-05)
 
 - CtrlRoom for Mac (macOS 11 or newer, Apple Silicon and Intel). Finds FL Studio's plugin database in ~/Documents/Image-Line/FL Studio, understands AU, VST and VST3 plugins from /Library/Audio/Plug-Ins, and updates itself like the Windows version.

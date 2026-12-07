@@ -16,6 +16,8 @@ import {
   X,
   Image as ImageIcon,
   Globe,
+  ArrowDownWideNarrow,
+  ArrowUpWideNarrow,
 } from "lucide-react";
 import type { CategoryRules, Collection, DuplicateGroup, Library, LibraryItem, Patch, Plan, Status, TxnReport } from "./api";
 import { api, errText, when } from "./api";
@@ -33,6 +35,8 @@ import { UpdateBanner, useUpdates } from "./components/Updates";
 import { LookupDialog } from "./components/LookupDialog";
 import { UnusedView } from "./components/UnusedView";
 import { Modal, Spinner, invalidateThumb } from "./components/ui";
+
+const IS_MAC = typeof navigator !== "undefined" && /Mac/i.test(navigator.platform || navigator.userAgent);
 
 type Toast = { id: number; text: string; tone: "ok" | "bad" };
 
@@ -292,7 +296,7 @@ export default function App() {
     }
     return (
       <div className="h-full flex items-center justify-center gap-3 text-mute">
-        <Spinner size={20} /> Reading your plugins…
+        <Spinner size={20} /> Reading your plugins
       </div>
     );
   }
@@ -319,34 +323,38 @@ export default function App() {
   return (
     <div className="h-full flex flex-col">
       {/* Toolbar */}
-      <header className="h-[52px] flex-none flex items-center gap-2 px-3 bg-side border-b border-line">
-        <div className="flex items-center gap-2 w-[218px] flex-none">
+      <header className="h-14 flex-none flex items-center gap-2 pl-4 pr-3 bg-side border-b border-line">
+        <div className="flex items-center gap-2.5 w-[232px] flex-none">
           <img src="/app-icon.png" alt="" className="w-7 h-7" />
-          <span className="text-[15px] font-bold tracking-wide">
+          <span className="text-[15px] font-semibold">
             Ctrl<span className="text-accent">Room</span>
           </span>
         </div>
-        <div className="relative flex-1 max-w-[460px]">
-          <Search size={15} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-dim" />
+        <div className="relative flex-1 max-w-[440px] min-w-[200px]">
+          <Search size={16} strokeWidth={1.5} className="absolute left-3 top-1/2 -translate-y-1/2 text-dim pointer-events-none" />
           <input
             ref={searchRef}
-            className="field !pl-8 !h-[32px]"
-            placeholder='Search, e.g. "FabFilter EQ" or "tape saturation"'
+            className="field !pl-9 !pr-16 !h-9 !bg-bg"
+            placeholder="Search plugins"
+            aria-label="Search plugins. For example FabFilter EQ or tape saturation"
+            title='Try "FabFilter EQ" or "tape saturation"'
             value={query}
             onChange={(e) => setQuery(e.target.value)}
           />
-          {query && (
-            <button className="absolute right-2 top-1/2 -translate-y-1/2 text-dim hover:text-fg" onClick={() => setQuery("")} aria-label="Clear search">
-              <X size={14} />
+          {query ? (
+            <button className="absolute right-1.5 top-1/2 -translate-y-1/2 w-7 h-7 flex items-center justify-center rounded-md text-dim hover:text-fg hover:bg-card" onClick={() => setQuery("")} aria-label="Clear search">
+              <X size={14} strokeWidth={1.5} />
             </button>
+          ) : (
+            <span className="keycap absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none">{IS_MAC ? "⌘ F" : "Ctrl F"}</span>
           )}
         </div>
         <div className="flex-1" />
-        <button className="btn" onClick={scan} disabled={!!busy} title="Read your FL Studio plugin database again (read only)">
-          {busy === "scan" ? <Spinner /> : <ScanLine size={15} />} Scan Library
+        <button className="btn btn-ghost" onClick={scan} disabled={!!busy} title="Read your FL Studio plugin database again (read only)">
+          {busy === "scan" ? <Spinner /> : <ScanLine size={16} strokeWidth={1.5} />} Scan Library
         </button>
         <button
-          className="btn"
+          className="btn btn-ghost"
           disabled={!!busy}
           title="Re-run automatic identification. Your own corrections are kept."
           onClick={async () => {
@@ -354,28 +362,30 @@ export default function App() {
             notify("Plugins identified again. Your own corrections were kept.");
           }}
         >
-          <Wand2 size={15} /> Auto-Organize
+          <Wand2 size={16} strokeWidth={1.5} /> Auto-Organize
         </button>
+        <span className="w-px h-6 bg-line mx-1" aria-hidden />
         <button className="btn" onClick={preview} disabled={!!busy}>
-          {busy === "plan" ? <Spinner /> : <Eye size={15} />} Preview Changes
+          {busy === "plan" ? <Spinner /> : <Eye size={16} strokeWidth={1.5} />} Preview Changes
         </button>
         <button className="btn btn-primary" onClick={preview} disabled={!!busy || lib.pending_changes === 0} title="Preview first, then apply">
-          <HardDriveDownload size={15} /> Apply to FL Studio
+          <HardDriveDownload size={16} strokeWidth={1.75} /> Apply to FL Studio
+          {lib.pending_changes > 0 && <span className="font-mono text-xs tabular-nums px-1.5 h-5 leading-5 rounded-[4px] bg-black/15">{lib.pending_changes}</span>}
         </button>
-        <button className="btn !px-2" onClick={() => setShowSettings(true)} aria-label="Settings" title="Settings">
-          <Settings size={16} />
+        <button className="btn btn-ghost !w-9 !px-0 justify-center" onClick={() => setShowSettings(true)} aria-label="Settings" title="Settings">
+          <Settings size={18} strokeWidth={1.5} />
         </button>
       </header>
 
       <UpdateBanner u={updates} busy={!!busy || !!plan} />
       {flRunning.length > 0 && (
-        <div className="flex-none flex items-center gap-2 px-4 h-8 bg-warn/10 border-b border-warn/30 text-warn text-xs">
-          <TriangleAlert size={13} /> FL Studio is open. You can browse and plan, but close FL Studio before applying changes.
+        <div className="flex-none flex items-center gap-2 px-4 h-9 bg-warn/10 border-b border-warn/25 text-warn text-xs" role="status">
+          <TriangleAlert size={14} strokeWidth={1.5} /> FL Studio is open. You can browse and plan, but close FL Studio before applying changes.
         </div>
       )}
       {blockingProblems.length > 0 && (
-        <div className="flex-none flex items-center gap-2 px-4 h-8 bg-bad/10 border-b border-bad/30 text-bad text-xs truncate">
-          <CircleAlert size={13} /> {blockingProblems.length} item(s) in your database need attention before CtrlRoom can apply changes: {blockingProblems[0].path}. {blockingProblems[0].message}
+        <div className="flex-none flex items-center gap-2 px-4 h-9 bg-bad/10 border-b border-bad/25 text-bad text-xs truncate" role="alert">
+          <CircleAlert size={14} strokeWidth={1.5} className="flex-none" /> {blockingProblems.length} item(s) in your database need attention before CtrlRoom can apply changes: {blockingProblems[0].path}. {blockingProblems[0].message}
         </div>
       )}
 
@@ -396,67 +406,80 @@ export default function App() {
 
         <main className="flex-1 flex flex-col min-w-0">
           {showMain && (
-            <div className="h-11 flex-none flex items-center gap-3 px-4 border-b border-line">
-              <span className="font-semibold">{sectionTitle(section, collections)}</span>
-              <span className="text-mute text-xs">{visible.length} plugins</span>
+            <div className="h-14 flex-none flex items-center gap-2 px-6 border-b border-line">
+              <h1 className="text-[15px] font-medium whitespace-nowrap truncate min-w-0">{sectionTitle(section, collections)}</h1>
+              <span className="meta whitespace-nowrap ml-1">{visible.length}</span>
               {only !== "all" && (
-                <button className="flex items-center gap-1 text-xs text-accent hover:text-fg" onClick={() => setOnly("all")} title="Show everything again">
-                  Only {only === "pending" ? "pending changes" : "uncategorized"} <X size={12} />
+                <button className="ml-2 flex items-center gap-1.5 h-6 pl-2 pr-1.5 rounded-md bg-accent/10 text-xs text-accent whitespace-nowrap hover:bg-accent/20" onClick={() => setOnly("all")} title="Show everything again">
+                  Only {only === "pending" ? "pending changes" : "uncategorized"} <X size={12} strokeWidth={1.5} />
                 </button>
               )}
               {selected.size > 0 && (
-                <span className="text-xs text-accent">
-                  {selected.size} selected
-                  <button className="ml-2 text-mute hover:text-fg" onClick={() => setSelected(new Set())}>clear</button>
+                <span className="ml-2 flex items-center gap-1 h-6 pl-2 pr-1 rounded-md bg-card-hi text-xs whitespace-nowrap">
+                  <span className="font-mono tabular-nums text-accent">{selected.size}</span> selected
+                  <button className="w-5 h-5 flex items-center justify-center rounded text-dim hover:text-fg" onClick={() => setSelected(new Set())} aria-label="Clear selection" title="Clear selection">
+                    <X size={12} strokeWidth={1.5} />
+                  </button>
                 </span>
               )}
               {section.type === "recent" && visible.length > 0 && (
-                <button className="btn !h-7 text-xs" onClick={() => api.markReviewed(visible.map((i) => i.entry_id)).then(afterLibrary)}>
+                <button className="btn !h-8 ml-2" onClick={() => api.markReviewed(visible.map((i) => i.entry_id)).then(afterLibrary)}>
                   Mark all as reviewed
                 </button>
               )}
               <div className="flex-1" />
-              <label className="text-xs text-mute">Sort</label>
-              <select
-                className="field !w-auto !h-7 !py-0"
-                value={sort}
-                onChange={(e) => {
-                  setSort(e.target.value as SortKey);
-                  setDesc(false);
-                }}
-              >
-                <option value="name">Name (A to Z)</option>
-                <option value="manufacturer">Manufacturer</option>
-                <option value="category">Category</option>
-                <option value="format">Format</option>
-                <option value="status">Status</option>
-                <option value="lastused">Last used</option>
-                <option value="added">Date added</option>
-                <option value="favorites">Favorites first</option>
-              </select>
-              <button className="btn !h-7 !px-2 text-xs" onClick={() => setDesc((d) => !d)} title="Flip the order">
-                {desc ? "Z to A" : "A to Z"}
-              </button>
               {visible.some((i) => !i.category && !i.overridden) && (
-                <button className="btn !h-7 text-xs" onClick={openLookup} title="Search the web to work out what unknown plugins do">
-                  <Globe size={14} /> Look up unknown
+                <button className="btn btn-ghost !h-8 !px-2.5" onClick={openLookup} title="Search the web to work out what unknown plugins do">
+                  <Globe size={16} strokeWidth={1.5} /> Look up unknown
                 </button>
               )}
-              <button className="btn !h-7 text-xs" onClick={openArtFinder} title="Find a picture for each plugin that has none">
-                <ImageIcon size={14} /> Find pictures
+              <button className="btn btn-ghost !h-8 !px-2.5" onClick={openArtFinder} title="Find a picture for each plugin that has none">
+                <ImageIcon size={16} strokeWidth={1.5} /> Find pictures
               </button>
-              <div className="flex rounded-md border border-line overflow-hidden">
+              <span className="w-px h-5 bg-line mx-1" aria-hidden />
+              <div className="flex items-center">
+                <select
+                  className="field !w-auto !h-8 !rounded-r-none"
+                  aria-label="Sort by"
+                  value={sort}
+                  onChange={(e) => {
+                    setSort(e.target.value as SortKey);
+                    setDesc(false);
+                  }}
+                >
+                  <option value="name">Name</option>
+                  <option value="manufacturer">Manufacturer</option>
+                  <option value="category">Category</option>
+                  <option value="format">Format</option>
+                  <option value="status">Status</option>
+                  <option value="lastused">Last used</option>
+                  <option value="added">Date added</option>
+                  <option value="favorites">Favorites first</option>
+                </select>
+                <button
+                  className="btn !h-8 !w-8 !px-0 justify-center !rounded-l-none -ml-px"
+                  onClick={() => setDesc((d) => !d)}
+                  title={desc ? "Reversed order. Click to flip back." : "Normal order. Click to flip."}
+                  aria-label="Flip the order"
+                  aria-pressed={desc}
+                >
+                  {desc ? <ArrowUpWideNarrow size={16} strokeWidth={1.5} /> : <ArrowDownWideNarrow size={16} strokeWidth={1.5} />}
+                </button>
+              </div>
+              <div className="flex p-0.5 rounded-lg bg-bg border border-line" role="group" aria-label="View">
                 {(["grid", "list"] as const).map((v) => (
                   <button
                     key={v}
-                    className={`px-2 h-7 ${view === v ? "bg-card text-accent" : "text-mute hover:text-fg"}`}
+                    className={`w-8 h-7 flex items-center justify-center rounded-md ${view === v ? "bg-card-hi text-fg" : "text-dim hover:text-fg"}`}
                     onClick={() => {
                       setView(v);
                       api.setView(v).catch(() => {});
                     }}
                     aria-label={v === "grid" ? "Gallery view" : "List view"}
+                    aria-pressed={view === v}
+                    title={v === "grid" ? "Gallery view" : "List view"}
                   >
-                    {v === "grid" ? <LayoutGrid size={15} /> : <List size={15} />}
+                    {v === "grid" ? <LayoutGrid size={16} strokeWidth={1.5} /> : <List size={16} strokeWidth={1.5} />}
                   </button>
                 ))}
               </div>
@@ -513,16 +536,16 @@ export default function App() {
       </div>
 
       {/* Status bar */}
-      <footer className="h-7 flex-none flex items-center gap-5 px-4 bg-side border-t border-line text-[11px] text-mute">
-        <span>Total <b className="text-fg font-medium">{items.length}</b></span>
+      <footer className="h-8 flex-none flex items-center gap-4 px-4 bg-side border-t border-line text-xs text-mute">
+        <span>Total <b className="font-mono font-normal tabular-nums text-fg">{items.length}</b></span>
         <FootFilter on={only === "all"} onClick={() => setOnly("all")} label="Matching" count={matching.length} title="Show everything that matches your search" />
         <FootFilter on={only === "pending"} onClick={() => setOnly(only === "pending" ? "all" : "pending")} label="Pending changes" count={pendingCount} tone={pendingCount ? "text-accent" : ""} title="Show only plugins that will move or be renamed" />
         <FootFilter on={only === "uncategorized"} onClick={() => setOnly(only === "uncategorized" ? "all" : "uncategorized")} label="Uncategorized" count={uncatCount} tone={uncatCount ? "text-warn" : ""} title="Show only plugins with no category yet" />
-        <span>Last scan {when(lib.last_scan)}</span>
+        <span className="text-dim">Last scan {when(lib.last_scan)}</span>
         <span className="flex-1" />
-        <span className="flex items-center gap-1.5 truncate max-w-[45%]" title={status.db_path ?? ""}>
-          <Database size={12} />
-          {status.db_ok ? <CircleCheck size={12} className="text-ok" /> : <CircleAlert size={12} className="text-bad" />}
+        <span className="flex items-center gap-1.5 truncate max-w-[45%] text-dim" title={status.db_path ?? ""}>
+          <Database size={14} strokeWidth={1.5} className="flex-none" />
+          {status.db_ok ? <CircleCheck size={14} strokeWidth={1.5} className="text-ok flex-none" aria-label="Found" /> : <CircleAlert size={14} strokeWidth={1.5} className="text-bad flex-none" aria-label="Problem" />}
           <span className="truncate">{status.db_path}</span>
         </span>
       </footer>
@@ -609,10 +632,11 @@ export default function App() {
         </Modal>
       )}
 
-      <div className="fixed bottom-10 right-4 z-50 flex flex-col gap-2 items-end">
+      <div className="fixed bottom-12 right-4 z-50 flex flex-col gap-2 items-end" aria-live="polite">
         {toasts.map((t) => (
-          <div key={t.id} className={`max-w-md rounded-lg border px-3 py-2 shadow-lg bg-side ${t.tone === "bad" ? "border-bad/60 text-bad" : "border-ok/50 text-fg"}`}>
-            {t.text}
+          <div key={t.id} className="max-w-md flex items-start gap-2.5 rounded-xl border border-line-hi px-4 py-3 shadow-[0_12px_32px_rgb(0_0_0/0.45)] bg-card-hi leading-5" role={t.tone === "bad" ? "alert" : "status"}>
+            {t.tone === "bad" ? <CircleAlert size={16} strokeWidth={1.5} className="text-bad flex-none mt-0.5" /> : <CircleCheck size={16} strokeWidth={1.5} className="text-ok flex-none mt-0.5" />}
+            <span>{t.text}</span>
           </div>
         ))}
       </div>
@@ -623,12 +647,12 @@ export default function App() {
 function FootFilter({ on, onClick, label, count, tone = "", title }: { on: boolean; onClick: () => void; label: string; count: number; tone?: string; title: string }) {
   return (
     <button
-      className={`h-5 px-2 -mx-1 rounded flex items-center gap-1 ${on ? "bg-accent/15 text-fg ring-1 ring-accent/50" : "hover:bg-card hover:text-fg"}`}
+      className={`h-6 px-2 rounded-md flex items-center gap-1.5 ${on ? "bg-card-hi text-fg" : "hover:bg-card hover:text-fg"}`}
       onClick={onClick}
       title={title}
       aria-pressed={on}
     >
-      {label} <b className={`font-medium ${tone || "text-fg"}`}>{count}</b>
+      {label} <b className={`font-mono font-normal tabular-nums ${tone || "text-fg"}`}>{count}</b>
     </button>
   );
 }

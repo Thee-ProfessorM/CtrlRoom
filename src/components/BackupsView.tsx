@@ -67,7 +67,7 @@ export function BackupsView({ flRunning, onChanged, notify }: { flRunning: strin
           <div className="rounded-lg border border-line p-6 text-mute">No backups yet. One is made automatically the first time you apply changes.</div>
         ) : (
           <div className="rounded-lg border border-line overflow-hidden">
-            <div className="grid grid-cols-[1.3fr_1.6fr_80px_90px_100px_auto] gap-3 px-4 h-9 items-center bg-card text-[11px] text-mute">
+            <div className="grid grid-cols-[1.3fr_1.6fr_80px_90px_100px_auto] gap-3 px-4 h-9 items-center bg-card text-xs text-mute">
               <span>Date</span>
               <span>Reason</span>
               <span>Files</span>

@@ -104,7 +104,7 @@ export function SettingsDialog({
             {candidates.map((c) => (
               <button key={c.path} className="text-left rounded border border-line px-3 py-2 hover:border-accent" onClick={() => pickDb(c.path)}>
                 <div className="truncate">{c.path}</div>
-                <div className="text-[11px] text-mute">{c.source}</div>
+                <div className="text-xs text-mute">{c.source}</div>
               </button>
             ))}
           </div>
@@ -117,12 +117,12 @@ export function SettingsDialog({
           {MODES.map((m) => (
             <button
               key={m.id}
-              className={`text-left rounded-lg border p-3 ${layout.mode === m.id ? "border-accent bg-accent/10" : "border-line hover:border-[#4a505a]"}`}
+              className={`text-left rounded-lg border p-3 ${layout.mode === m.id ? "border-accent bg-accent/10" : "border-line hover:border-line-hi"}`}
               onClick={() => setLayout({ ...layout, mode: m.id })}
             >
               <div className="font-semibold">{m.title}</div>
               <div className="text-xs text-mute mt-1">{m.text}</div>
-              <div className="text-[11px] text-dim mt-2 font-mono break-words">{m.example}</div>
+              <div className="text-xs text-dim mt-2 font-mono break-words">{m.example}</div>
             </button>
           ))}
         </div>
@@ -238,7 +238,7 @@ export function SettingsDialog({
           <div className="field flex-1 truncate !bg-card">{status.data_dir}</div>
           <button className="btn" onClick={() => revealItemInDir(status.data_dir)}><FolderOpen size={14} /></button>
         </div>
-        <div className="text-[11px] text-dim mt-3">CtrlRoom {status.version}. Runs fully offline. No account needed.</div>
+        <div className="text-xs text-dim mt-3">CtrlRoom {status.version}. Runs fully offline. No account needed.</div>
       </section>
     </Modal>
   );

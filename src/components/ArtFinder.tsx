@@ -190,7 +190,7 @@ function Choice({ c, saving, disabled, onPick }: { c: ArtCandidate; saving: bool
           </div>
         )}
       </div>
-      <div className="px-2 py-1.5 text-[11px] text-mute truncate group-hover:text-fg">{host || c.source}</div>
+      <div className="px-2 py-1.5 text-xs text-mute truncate group-hover:text-fg">{host || c.source}</div>
     </button>
   );
 }

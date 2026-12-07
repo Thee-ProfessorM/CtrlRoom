@@ -1,0 +1,30 @@
+import { createRequire } from "module"; const { chromium } = createRequire(process.env.PWREQ)("playwright");
+import fs from "fs";
+const [url, out] = process.argv.slice(2);
+const mock = fs.readFileSync(new URL("./mock.js", import.meta.url), "utf8");
+const b = await chromium.launch();
+async function shot(name, setup, w = 1440, h = 900) {
+  const p = await b.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: 2 });
+  p.on("pageerror", (e) => console.log("ERR", name, e.message));
+  await p.addInitScript(setup || "");
+  await p.addInitScript(mock);
+  await p.goto(url);
+  await p.waitForTimeout(1200);
+  return p;
+}
+let p = await shot("grid");
+await p.locator("text=COMP Gem Comp76").first().click();
+await p.waitForTimeout(300);
+await p.screenshot({ path: `${out}/1-gallery.png` });
+await p.close();
+p = await shot("list", "window.__VIEW='list'");
+await p.locator("text=Decapitator").first().click();
+await p.waitForTimeout(300);
+await p.screenshot({ path: `${out}/2-list.png` });
+await p.close();
+p = await shot("fl", "window.__FL_OPEN=1");
+await p.locator("text=CamelCrusher").first().click();
+await p.waitForTimeout(300);
+await p.screenshot({ path: `${out}/3-uncategorized.png` });
+await p.close();
+await b.close();

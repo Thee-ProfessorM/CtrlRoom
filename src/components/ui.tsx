@@ -57,25 +57,9 @@ const ICONS: Record<string, LucideIcon> = {
   "Instrument Suites": Boxes,
 };
 
-// Muted, distinct hues per category for placeholders.
-const HUES: Record<string, number> = {
-  EQ: 205, Dynamics: 28, Saturation: 8, Reverb: 260, Delay: 180, Modulation: 300, "Pitch Correction": 330,
-  "Stereo Imaging": 160, Mastering: 45, "Creative FX": 280, Restoration: 120, Metering: 95, Utility: 215,
-  "Vocal Processing": 345, "Channel Strips": 35, Synthesizers: 190, Samplers: 230, "Keys and Pianos": 50,
-  "Drums and Percussion": 15, Bass: 250, Guitars: 25, Orchestral: 140, Modular: 170, Romplers: 210, "Instrument Suites": 60,
-};
-
 export function CategoryIcon({ category, size = 16, className }: { category: string | null; size?: number; className?: string }) {
   const I = (category && ICONS[category]) || CircleHelp;
-  return <I size={size} className={`flex-none ${className ?? ""}`} strokeWidth={1.75} />;
-}
-
-export function hueFor(category: string | null): number {
-  if (!category) return 220;
-  if (HUES[category] !== undefined) return HUES[category];
-  let h = 0;
-  for (const c of category) h = (h * 31 + c.charCodeAt(0)) % 360;
-  return h;
+  return <I size={size} className={`flex-none ${className ?? ""}`} strokeWidth={1.5} />;
 }
 
 const cache = new Map<string, Promise<string | null>>();
@@ -126,32 +110,20 @@ export function Thumb({
   if (src) {
     return <img src={src} alt="" className="w-full h-full object-contain" style={{ imageRendering: "auto" }} draggable={false} />;
   }
-  const h = hueFor(category);
-  const initials = name
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((w) => w[0]?.toUpperCase())
-    .join("");
+  // No artwork: a quiet neutral tile with the category icon. Color stays for real artwork.
   if (tiny) {
     return (
-      <div
-        className="w-full h-full flex items-center justify-center text-[11px] font-semibold text-fg/70"
-        style={{ background: `hsl(${h} 16% 22%)` }}
-        title="No artwork in FL Studio for this entry"
-      >
-        {initials}
+      <div className="w-full h-full flex items-center justify-center bg-card-hi text-dim" title="No artwork in FL Studio for this entry">
+        <CategoryIcon category={category} size={16} />
       </div>
     );
   }
   return (
     <div
-      className="w-full h-full flex flex-col items-center justify-center gap-2"
-      style={{ background: `linear-gradient(160deg, hsl(${h} 18% 24%), hsl(${h} 14% 17%))` }}
-      title="No artwork in FL Studio for this entry. This is a CtrlRoom placeholder."
+      className="w-full h-full flex items-center justify-center bg-[radial-gradient(ellipse_at_50%_40%,#25272b,#1a1b1e_70%)] text-dim"
+      title={`No artwork in FL Studio for ${name}. This is a CtrlRoom placeholder.`}
     >
-      <CategoryIcon category={category} size={big ? 44 : 26} className="opacity-70" />
-      <span className={`${big ? "text-2xl" : "text-sm"} font-semibold tracking-wide opacity-60`}>{initials}</span>
+      <CategoryIcon category={category} size={big ? 40 : 28} />
     </div>
   );
 }
@@ -162,7 +134,7 @@ export function Toggle({ on, onChange, label, hint }: { on: boolean; onChange: (
       <span className="toggle mt-0.5" data-on={on} />
       <span>
         <span className="block text-fg">{label}</span>
-        {hint && <span className="block text-xs text-mute mt-0.5">{hint}</span>}
+        {hint && <span className="block text-xs text-mute mt-1">{hint}</span>}
       </span>
     </button>
   );
@@ -191,20 +163,20 @@ export function Modal({
     return () => window.removeEventListener("keydown", k);
   }, [onClose]);
   return (
-    <div className="fixed inset-0 z-40 bg-black/60 flex items-center justify-center p-6" onMouseDown={onClose}>
+    <div className="fixed inset-0 z-40 bg-black/65 flex items-center justify-center p-6" onMouseDown={onClose}>
       <div
-        className="bg-side border border-line rounded-xl shadow-2xl flex flex-col max-h-full w-full"
+        className="bg-side border border-line-hi rounded-2xl shadow-[0_24px_64px_rgb(0_0_0/0.5)] flex flex-col max-h-full w-full overflow-hidden"
         style={{ maxWidth: width }}
         onMouseDown={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between px-5 h-12 border-b border-line flex-none">
-          <h2 className="text-[15px] font-semibold">{title}</h2>
+        <div className="flex items-center justify-between pl-6 pr-3 h-14 border-b border-line flex-none">
+          <h2 className="text-[15px] font-medium">{title}</h2>
           <button className="btn btn-ghost !px-2" onClick={onClose} aria-label="Close">
             <X size={16} />
           </button>
         </div>
-        <div className="overflow-auto p-5 min-h-0">{children}</div>
-        {footer && <div className="flex items-center justify-end gap-2 px-5 py-3 border-t border-line flex-none">{footer}</div>}
+        <div className="overflow-auto p-6 min-h-0">{children}</div>
+        {footer && <div className="flex items-center justify-end gap-2 px-6 py-4 border-t border-line flex-none bg-bg/40">{footer}</div>}
       </div>
     </div>
   );
@@ -212,13 +184,13 @@ export function Modal({
 
 export function Pill({ children, tone = "mute" }: { children: ReactNode; tone?: "mute" | "ok" | "warn" | "bad" | "accent" }) {
   const c = {
-    mute: "text-mute border-line",
-    ok: "text-ok border-ok/40",
-    warn: "text-warn border-warn/40",
-    bad: "text-bad border-bad/40",
-    accent: "text-accent border-accent/40",
+    mute: "text-mute bg-card-hi",
+    ok: "text-ok bg-ok/10",
+    warn: "text-warn bg-warn/10",
+    bad: "text-bad bg-bad/10",
+    accent: "text-accent bg-accent/10",
   }[tone];
-  return <span className={`inline-flex items-center gap-1 text-[11px] px-1.5 h-5 rounded border ${c}`}>{children}</span>;
+  return <span className={`inline-flex items-center gap-1 text-xs px-2 h-5 rounded-[4px] whitespace-nowrap ${c}`}>{children}</span>;
 }
 
 export function confidenceTone(c: number, overridden: boolean): "ok" | "warn" | "bad" | "accent" {

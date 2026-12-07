@@ -83,29 +83,30 @@ function Row({
         const raw = e.dataTransfer.getData(DRAG_TYPE);
         if (raw && onDrop) onDrop(JSON.parse(raw));
       }}
-      className={`w-full flex items-center gap-2.5 h-[30px] pr-3 rounded-md text-left ${
-        over ? "bg-accent/25 ring-1 ring-accent" : active ? "bg-card text-fg" : "text-mute hover:text-fg hover:bg-card/60"
+      aria-current={active ? "page" : undefined}
+      className={`w-full flex items-center gap-2.5 h-8 pr-2.5 rounded-lg text-left ${
+        over ? "bg-accent/20 ring-1 ring-accent" : active ? "bg-card-hi text-fg shadow-[inset_0_1px_0_rgb(255_255_255/0.05)]" : "text-mute hover:text-fg hover:bg-card"
       }`}
-      style={{ paddingLeft: 10 + indent * 14 }}
+      style={{ paddingLeft: 10 + indent * 16 }}
     >
-      <span className={`flex-none ${active ? "text-accent" : ""}`}>{icon}</span>
+      <span className={`flex-none w-4 flex justify-center ${active ? "text-accent" : "text-dim"}`}>{icon}</span>
       <span className="truncate flex-1">{label}</span>
-      {count !== undefined && <span className="text-[11px] text-dim tabular-nums">{count}</span>}
+      {count !== undefined && <span className={`meta ${active ? "!text-mute" : ""}`}>{count}</span>}
     </button>
   );
 }
 
 function Group({ title, open, onToggle, children, action }: { title: string; open: boolean; onToggle: () => void; children: ReactNode; action?: ReactNode }) {
   return (
-    <div className="mt-3">
-      <div className="flex items-center h-7 px-2.5 text-[11px] text-dim">
-        <button className="flex items-center gap-1 flex-1 text-left hover:text-mute" onClick={onToggle}>
-          {open ? <ChevronDown size={12} /> : <ChevronRight size={12} />}
+    <div className="mt-5">
+      <div className="flex items-center h-7 pl-2.5 pr-1.5 mb-1 text-xs text-dim">
+        <button className="flex items-center gap-1.5 flex-1 h-full text-left hover:text-mute" onClick={onToggle} aria-expanded={open}>
+          {open ? <ChevronDown size={12} strokeWidth={1.5} /> : <ChevronRight size={12} strokeWidth={1.5} />}
           {title}
         </button>
         {action}
       </div>
-      {open && children}
+      {open && <div className="flex flex-col gap-0.5">{children}</div>}
     </div>
   );
 }
@@ -132,10 +133,11 @@ export function Sidebar({ items, section, onSection, collections, categoryOrder,
   const allCats = (kind: Kind) => [...new Set([...categoryOrder[kind], ...counts.cats[kind].keys()])];
 
   return (
-    <nav className="w-[232px] flex-none bg-side border-r border-line overflow-y-auto px-2 py-3">
-      <Row icon={<Layers size={15} />} label="All Plugins" count={items.length} active={is({ type: "all" })} onClick={() => onSection({ type: "all" })} />
+    <nav className="w-[248px] flex-none bg-side border-r border-line overflow-y-auto px-3 py-4" aria-label="Plugin lists">
+      <div className="flex flex-col gap-0.5">
+      <Row icon={<Layers size={16} strokeWidth={1.5} />} label="All Plugins" count={items.length} active={is({ type: "all" })} onClick={() => onSection({ type: "all" })} />
       <Row
-        icon={<Star size={15} />}
+        icon={<Star size={16} strokeWidth={1.5} />}
         label="Favorites"
         count={n((i) => i.favorite)}
         active={is({ type: "favorites" })}
@@ -143,19 +145,20 @@ export function Sidebar({ items, section, onSection, collections, categoryOrder,
         drop
         onDrop={(ids) => onDrop(ids, { type: "favorites" })}
       />
-      <Row icon={<Clock size={15} />} label="Recently Added" count={n((i) => i.is_new)} active={is({ type: "recent" })} onClick={() => onSection({ type: "recent" })} />
-      <Row icon={<CircleHelp size={15} />} label="Uncategorized" count={n((i) => !i.category)} active={is({ type: "uncategorized" })} onClick={() => onSection({ type: "uncategorized" })} />
-      <Row icon={<Piano size={15} />} label="Instruments" count={n((i) => i.kind === "generator")} active={is({ type: "kind", kind: "generator" })} onClick={() => onSection({ type: "kind", kind: "generator" })} />
-      <Row icon={<AudioLines size={15} />} label="Effects" count={n((i) => i.kind === "effect")} active={is({ type: "kind", kind: "effect" })} onClick={() => onSection({ type: "kind", kind: "effect" })} />
-      <Row icon={<Copy size={15} />} label="Possible Duplicates" count={duplicateCount} active={is({ type: "duplicates" })} onClick={() => onSection({ type: "duplicates" })} />
-      <Row icon={<Hourglass size={15} />} label="Not Used Lately" count={unusedCount(items)} active={is({ type: "unused" })} onClick={() => onSection({ type: "unused" })} />
-      <Row icon={<Archive size={15} />} label="Backups" active={is({ type: "backups" })} onClick={() => onSection({ type: "backups" })} />
+      <Row icon={<Clock size={16} strokeWidth={1.5} />} label="Recently Added" count={n((i) => i.is_new)} active={is({ type: "recent" })} onClick={() => onSection({ type: "recent" })} />
+      <Row icon={<CircleHelp size={16} strokeWidth={1.5} />} label="Uncategorized" count={n((i) => !i.category)} active={is({ type: "uncategorized" })} onClick={() => onSection({ type: "uncategorized" })} />
+      <Row icon={<Piano size={16} strokeWidth={1.5} />} label="Instruments" count={n((i) => i.kind === "generator")} active={is({ type: "kind", kind: "generator" })} onClick={() => onSection({ type: "kind", kind: "generator" })} />
+      <Row icon={<AudioLines size={16} strokeWidth={1.5} />} label="Effects" count={n((i) => i.kind === "effect")} active={is({ type: "kind", kind: "effect" })} onClick={() => onSection({ type: "kind", kind: "effect" })} />
+      <Row icon={<Copy size={16} strokeWidth={1.5} />} label="Possible Duplicates" count={duplicateCount} active={is({ type: "duplicates" })} onClick={() => onSection({ type: "duplicates" })} />
+      <Row icon={<Hourglass size={16} strokeWidth={1.5} />} label="Not Used Lately" count={unusedCount(items)} active={is({ type: "unused" })} onClick={() => onSection({ type: "unused" })} />
+      <Row icon={<Archive size={16} strokeWidth={1.5} />} label="Backups" active={is({ type: "backups" })} onClick={() => onSection({ type: "backups" })} />
+      </div>
 
-      <Group title="EFFECT CATEGORIES" open={open.fx} onToggle={() => setOpen({ ...open, fx: !open.fx })}>
+      <Group title="Effect categories" open={open.fx} onToggle={() => setOpen({ ...open, fx: !open.fx })}>
         {catList("effect").map((c) => (
           <Row
             key={c}
-            icon={<CategoryIcon category={c} size={14} />}
+            icon={<CategoryIcon category={c} size={16} />}
             label={c}
             count={counts.cats.effect.get(c)}
             active={is({ type: "category", kind: "effect", name: c })}
@@ -166,11 +169,11 @@ export function Sidebar({ items, section, onSection, collections, categoryOrder,
         ))}
         <DropHint kind="effect" cats={allCats("effect").filter((c) => !counts.cats.effect.has(c))} onDrop={onDrop} />
       </Group>
-      <Group title="INSTRUMENT CATEGORIES" open={open.gen} onToggle={() => setOpen({ ...open, gen: !open.gen })}>
+      <Group title="Instrument categories" open={open.gen} onToggle={() => setOpen({ ...open, gen: !open.gen })}>
         {catList("generator").map((c) => (
           <Row
             key={c}
-            icon={<CategoryIcon category={c} size={14} />}
+            icon={<CategoryIcon category={c} size={16} />}
             label={c}
             count={counts.cats.generator.get(c)}
             active={is({ type: "category", kind: "generator", name: c })}
@@ -181,13 +184,13 @@ export function Sidebar({ items, section, onSection, collections, categoryOrder,
         ))}
         <DropHint kind="generator" cats={allCats("generator").filter((c) => !counts.cats.generator.has(c))} onDrop={onDrop} />
       </Group>
-      <Group title="MANUFACTURERS" open={open.makers} onToggle={() => setOpen({ ...open, makers: !open.makers })}>
+      <Group title="Manufacturers" open={open.makers} onToggle={() => setOpen({ ...open, makers: !open.makers })}>
         {[...counts.makers.entries()]
           .sort((a, b) => a[0].localeCompare(b[0]))
           .map(([m, c]) => (
             <Row
               key={m}
-              icon={<Factory size={14} />}
+              icon={<Factory size={16} strokeWidth={1.5} />}
               label={m}
               count={c}
               active={is({ type: "maker", name: m })}
@@ -198,20 +201,20 @@ export function Sidebar({ items, section, onSection, collections, categoryOrder,
           ))}
       </Group>
       <Group
-        title="COLLECTIONS"
+        title="Collections"
         open={open.coll}
         onToggle={() => setOpen({ ...open, coll: !open.coll })}
         action={
-          <button className="hover:text-fg" onClick={onNewCollection} aria-label="New collection" title="New collection">
-            <Plus size={13} />
+          <button className="w-6 h-6 flex items-center justify-center rounded-md hover:text-fg hover:bg-card" onClick={onNewCollection} aria-label="New collection" title="New collection">
+            <Plus size={14} strokeWidth={1.5} />
           </button>
         }
       >
-        {collections.length === 0 && <div className="px-3 py-1 text-xs text-dim">Group plugins any way you like, for example "Vocal Chain".</div>}
+        {collections.length === 0 && <div className="px-2.5 py-1 text-xs text-dim leading-5">Group plugins any way you like, for example "Vocal Chain"</div>}
         {collections.map((c) => (
           <Row
             key={c.id}
-            icon={<ListMusic size={14} />}
+            icon={<ListMusic size={16} strokeWidth={1.5} />}
             label={c.name}
             count={c.members.length}
             active={is({ type: "collection", id: c.id })}
@@ -221,9 +224,9 @@ export function Sidebar({ items, section, onSection, collections, categoryOrder,
           />
         ))}
       </Group>
-      <div className="mt-4 px-3 text-[11px] text-dim flex items-start gap-1.5">
-        <FolderTree size={12} className="mt-0.5 flex-none" />
-        Drag plugins onto a category, maker or collection to move them.
+      <div className="mt-6 mx-1 p-3 rounded-lg border border-line text-xs leading-5 text-dim flex items-start gap-2">
+        <FolderTree size={14} strokeWidth={1.5} className="mt-0.5 flex-none" />
+        Drag plugins onto a category, maker or collection to move them
       </div>
     </nav>
   );
@@ -241,10 +244,10 @@ function DropHint({ kind, cats, onDrop }: { kind: Kind; cats: string[]; onDrop: 
       }}
       onDrop={() => setDragging(false)}
     >
-      {!dragging && <div className="h-3" onDragOver={(e) => e.preventDefault()} />}
+      {!dragging && <div className="h-2" onDragOver={(e) => e.preventDefault()} />}
       {dragging &&
         cats.map((c) => (
-          <Row key={c} icon={<CategoryIcon category={c} size={14} />} label={c} active={false} onClick={() => {}} drop onDrop={(ids) => onDrop(ids, { type: "category", kind, name: c })} />
+          <Row key={c} icon={<CategoryIcon category={c} size={16} />} label={c} active={false} onClick={() => {}} drop onDrop={(ids) => onDrop(ids, { type: "category", kind, name: c })} />
         ))}
     </div>
   );

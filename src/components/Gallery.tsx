@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useVirtualizer } from "@tanstack/react-virtual";
-import { Star, CircleAlert, Sparkle, ChevronUp, ChevronDown } from "lucide-react";
+import { Star, CircleAlert, ChevronUp, ChevronDown } from "lucide-react";
 import type { LibraryItem } from "../api";
 import type { SortKey } from "../search";
 import { Thumb, CategoryIcon, Pill, confidenceTone } from "./ui";
@@ -31,9 +31,11 @@ function Head({ k, label, sort, desc, onSort }: { k: SortKey; label: string; sor
   );
 }
 
-const CARD_W = 176;
-const CARD_H = 222;
-const GAP = 14;
+const CARD_MIN = 184;
+const CARD_H = 216;
+const GAP = 16;
+const PAD = 24;
+const COLS = "grid-cols-[32px_minmax(180px,2fr)_minmax(120px,1.2fr)_minmax(140px,1.4fr)_64px_104px_32px]";
 
 export const DRAG_TYPE = "application/x-ctrlroom-entries";
 
@@ -55,11 +57,14 @@ function dragStart(e: React.DragEvent, item: LibraryItem, selected: Set<string>)
   e.dataTransfer.effectAllowed = "move";
 }
 
-function Status({ item }: { item: LibraryItem }) {
+/** A tag only when something needs a look. Confident matches stay quiet. */
+function Status({ item, quiet = true }: { item: LibraryItem; quiet?: boolean }) {
   if (item.hidden) return <Pill tone="bad">Removing</Pill>;
-  if (!item.category) return <Pill tone="bad"><CircleAlert size={11} />Uncategorized</Pill>;
+  if (!item.category) return <Pill tone="bad"><CircleAlert size={12} strokeWidth={1.5} />Uncategorized</Pill>;
   const tone = confidenceTone(item.confidence, item.overridden);
   const label = item.overridden ? "Edited" : item.confidence >= 0.85 ? "Sure" : item.confidence >= 0.5 ? "Likely" : "Guess";
+  if (quiet && label === "Sure") return null;
+  if (!quiet && label === "Sure") return <span className="text-xs text-dim">Sure</span>;
   return <Pill tone={tone}>{label}</Pill>;
 }
 
@@ -67,7 +72,9 @@ export function Gallery({ items, view, selected, onSelect, onFavorite, artVersio
   const h = { sort, desc, onSort };
   const parent = useRef<HTMLDivElement>(null);
   const width = useWidth(parent);
-  const cols = view === "grid" ? Math.max(1, Math.floor((width - 32 + GAP) / (CARD_W + GAP))) : 1;
+  const inner = width; // content box, padding already excluded
+  const cols = view === "grid" ? Math.max(1, Math.floor((inner + GAP) / (CARD_MIN + GAP))) : 1;
+  const cardW = Math.floor((inner - GAP * (cols - 1)) / cols);
   const rows = Math.ceil(items.length / cols);
   const v = useVirtualizer({
     count: rows,
@@ -79,23 +86,24 @@ export function Gallery({ items, view, selected, onSelect, onFavorite, artVersio
 
   if (items.length === 0) {
     return (
-      <div ref={parent} className="flex-1 flex items-center justify-center text-mute">
-        No plugins match. Try another search or section.
+      <div ref={parent} className="flex-1 flex flex-col items-center justify-center gap-1 text-center">
+        <span className="text-fg">No plugins here</span>
+        <span className="text-mute">Try another search or pick a different list on the left</span>
       </div>
     );
   }
 
   return (
-    <div ref={parent} className="flex-1 overflow-auto px-4 pt-4" tabIndex={-1}>
+    <div ref={parent} className={`flex-1 overflow-auto ${view === "grid" ? "pt-6" : "pt-2"}`} style={{ paddingLeft: PAD, paddingRight: PAD }} tabIndex={-1}>
       {view === "list" && (
-        <div className="grid grid-cols-[36px_minmax(180px,2fr)_minmax(120px,1.2fr)_minmax(120px,1.2fr)_70px_112px_32px] gap-3 px-3 h-8 items-center text-[11px] text-mute border-b border-line sticky top-0 bg-bg z-10">
+        <div className={`grid ${COLS} gap-4 px-3 h-9 items-center text-xs text-dim border-b border-line sticky top-0 bg-bg z-10`}>
           <span />
           <Head k="name" label="Name" {...h} />
           <Head k="manufacturer" label="Manufacturer" {...h} />
           <Head k="category" label="Category" {...h} />
           <Head k="format" label="Format" {...h} />
           <Head k="status" label="Status" {...h} />
-          <Head k="favorites" label="★" {...h} />
+          <Head k="favorites" label="Fav" {...h} />
         </div>
       )}
       <div style={{ height: v.getTotalSize(), position: "relative" }}>
@@ -104,12 +112,12 @@ export function Gallery({ items, view, selected, onSelect, onFavorite, artVersio
           return (
             <div
               key={row.key}
-              style={{ position: "absolute", top: 0, left: 0, right: 0, transform: `translateY(${row.start}px)` }}
+              style={{ position: "absolute", top: 0, left: 0, right: 0, transform: `translateY(${row.start}px)`, gap: view === "grid" ? GAP : undefined }}
               className={view === "grid" ? "flex" : ""}
             >
               {slice.map((item) =>
                 view === "grid" ? (
-                  <Card key={item.entry_id} item={item} {...{ selected, onSelect, onFavorite, artVersion }} />
+                  <Card key={item.entry_id} item={item} width={cardW} {...{ selected, onSelect, onFavorite, artVersion }} />
                 ) : (
                   <Row key={item.entry_id} item={item} {...{ selected, onSelect, onFavorite, artVersion }} />
                 ),
@@ -125,40 +133,42 @@ export function Gallery({ items, view, selected, onSelect, onFavorite, artVersio
 
 type ItemProps = Omit<Props, "items" | "view" | "sort" | "desc" | "onSort"> & { item: LibraryItem };
 
-function Card({ item, selected, onSelect, onFavorite, artVersion }: ItemProps) {
+function Card({ item, width, selected, onSelect, onFavorite, artVersion }: ItemProps & { width: number }) {
   const sel = selected.has(item.entry_id);
   return (
     <div
       draggable
       onDragStart={(e) => dragStart(e, item, selected)}
       onMouseDown={(e) => onSelect(item.entry_id, { ctrl: e.ctrlKey || e.metaKey, shift: e.shiftKey })}
-      className={`group flex-none rounded-lg overflow-hidden border bg-card ${sel ? "border-accent ring-1 ring-accent" : "border-line hover:border-[#4a505a]"}`}
-      style={{ width: CARD_W, height: CARD_H, marginRight: GAP }}
+      className={`group flex-none rounded-xl overflow-hidden border bg-card transition-colors ${sel ? "border-accent ring-1 ring-accent" : "border-line hover:border-line-hi hover:bg-card-hi"}`}
+      style={{ width, height: CARD_H }}
     >
-      <div className="relative h-[118px] bg-bg border-b border-line">
+      <div className="relative h-[124px] bg-bg border-b border-line">
         <Thumb id={item.entry_id} name={item.display_name} category={item.category} hasArt={item.has_thumbnail || item.has_custom_artwork} version={artVersion[item.entry_id] ?? 0} />
         <button
-          className={`absolute top-1.5 right-1.5 p-1 rounded-md bg-black/40 ${item.favorite ? "text-accent" : "text-fg/60 opacity-0 group-hover:opacity-100"}`}
+          className={`absolute top-2 right-2 w-7 h-7 flex items-center justify-center rounded-md bg-black/50 ${item.favorite ? "text-accent" : "text-fg/70 opacity-0 group-hover:opacity-100 focus-visible:opacity-100"}`}
           onMouseDown={(e) => e.stopPropagation()}
           onClick={() => onFavorite(item)}
           aria-label={item.favorite ? "Remove from favorites" : "Add to favorites"}
+          aria-pressed={item.favorite}
         >
-          <Star size={14} fill={item.favorite ? "currentColor" : "none"} />
+          <Star size={14} strokeWidth={1.5} fill={item.favorite ? "currentColor" : "none"} />
         </button>
-        {item.is_new && (
-          <span className="absolute top-1.5 left-1.5"><Pill tone="accent"><Sparkle size={10} />New</Pill></span>
-        )}
+        {item.is_new && <span className="absolute top-2 left-2"><Pill tone="accent">New</Pill></span>}
       </div>
-      <div className="p-2.5 flex flex-col gap-1">
-        <div className="font-semibold truncate" title={item.stem}>{item.display_name}</div>
-        <div className="text-mute text-xs truncate">{item.manufacturer ?? "Unknown maker"}</div>
-        <div className="flex items-center gap-1.5 text-xs text-mute truncate">
-          <CategoryIcon category={item.category} size={12} />
-          <span className="truncate min-w-0">{item.category ?? "Uncategorized"}{item.subcategory ? ` · ${item.subcategory}` : ""}</span>
-        </div>
-        <div className="flex items-center gap-1.5 mt-0.5">
-          <Status item={item} />
-          {item.format && <Pill>{item.format}</Pill>}
+      <div className="px-3 pt-3 pb-3 flex flex-col gap-1 min-w-0">
+        <div className="font-medium text-[14px] leading-5 truncate" title={item.stem}>{item.display_name}</div>
+        <div className="text-mute truncate">{item.manufacturer ?? "Unknown maker"}</div>
+        <div className="flex items-center gap-2 mt-1 h-5 min-w-0">
+          {item.category && (
+            <span className="flex items-center gap-1.5 text-xs text-dim truncate min-w-0">
+              <CategoryIcon category={item.category} size={12} />
+              <span className="truncate">{item.category}{item.subcategory ? ` · ${item.subcategory}` : ""}</span>
+            </span>
+          )}
+          <span className="flex-1" />
+          <span className="flex-none"><Status item={item} /></span>
+          {item.format && <span className="meta flex-none">{item.format}</span>}
         </div>
       </div>
     </div>
@@ -172,9 +182,9 @@ function Row({ item, selected, onSelect, onFavorite, artVersion }: ItemProps) {
       draggable
       onDragStart={(e) => dragStart(e, item, selected)}
       onMouseDown={(e) => onSelect(item.entry_id, { ctrl: e.ctrlKey || e.metaKey, shift: e.shiftKey })}
-      className={`grid grid-cols-[36px_minmax(180px,2fr)_minmax(120px,1.2fr)_minmax(120px,1.2fr)_70px_112px_32px] gap-3 px-3 h-[44px] items-center border-b border-line/60 ${sel ? "bg-accent/15" : "hover:bg-card"}`}
+      className={`grid ${COLS} gap-4 px-3 h-11 items-center border-b border-line/70 ${sel ? "bg-accent/10 shadow-[inset_2px_0_0_var(--color-accent)]" : "hover:bg-card"}`}
     >
-      <div className="w-8 h-8 rounded overflow-hidden bg-bg">
+      <div className="w-8 h-8 rounded-md overflow-hidden bg-bg">
         <Thumb id={item.entry_id} name={item.display_name} category={item.category} hasArt={item.has_thumbnail || item.has_custom_artwork} version={artVersion[item.entry_id] ?? 0} tiny />
       </div>
       <div className="truncate">
@@ -182,22 +192,23 @@ function Row({ item, selected, onSelect, onFavorite, artVersion }: ItemProps) {
         {item.is_new && <span className="ml-2"><Pill tone="accent">New</Pill></span>}
       </div>
       <div className="truncate text-mute">{item.manufacturer ?? "Unknown"}</div>
-      <div className="text-mute flex items-center gap-1.5 min-w-0">
-        <CategoryIcon category={item.category} size={12} />
+      <div className="text-mute flex items-center gap-2 min-w-0">
+        <CategoryIcon category={item.category} size={14} className="text-dim" />
         <span className="truncate">
-          {item.category ?? "Uncategorized"}
-          {item.subcategory ? ` · ${item.subcategory}` : ""}
+          {item.category ?? "No category"}
+          {item.subcategory ? <span className="text-dim">{` · ${item.subcategory}`}</span> : ""}
         </span>
       </div>
-      <div className="text-mute text-xs">{item.format ?? ""}</div>
-      <div><Status item={item} /></div>
+      <div className="meta">{item.format ?? ""}</div>
+      <div><Status item={item} quiet={false} /></div>
       <button
-        className={item.favorite ? "text-accent" : "text-dim hover:text-fg"}
+        className={`w-7 h-7 flex items-center justify-center rounded-md hover:bg-card-hi ${item.favorite ? "text-accent" : "text-dim hover:text-fg"}`}
         onMouseDown={(e) => e.stopPropagation()}
         onClick={() => onFavorite(item)}
-        aria-label="Favorite"
+        aria-label={item.favorite ? "Remove from favorites" : "Add to favorites"}
+        aria-pressed={item.favorite}
       >
-        <Star size={14} fill={item.favorite ? "currentColor" : "none"} />
+        <Star size={14} strokeWidth={1.5} fill={item.favorite ? "currentColor" : "none"} />
       </button>
     </div>
   );

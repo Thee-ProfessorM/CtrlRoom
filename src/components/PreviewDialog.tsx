@@ -13,7 +13,7 @@ function Tree({ node, depth = 0, highlight }: { node: TreeNode; depth?: number; 
         {node.children.length || node.entries.length ? open ? <ChevronDown size={12} className="text-dim" /> : <ChevronRight size={12} className="text-dim" /> : <span className="w-3" />}
         <Folder size={13} className="text-accent/80" />
         <span className="truncate">{node.name}</span>
-        <span className="text-[11px] text-dim ml-1">{count}</span>
+        <span className="text-xs text-dim ml-1">{count}</span>
       </button>
       {open && (
         <>
@@ -127,7 +127,7 @@ export function PreviewDialog({
           ["Uncategorized", plan.stats.uncategorized],
         ].map(([k, v]) => (
           <div key={k} className="rounded-lg bg-card border border-line px-3 py-2">
-            <div className="text-[11px] text-mute">{k}</div>
+            <div className="text-xs text-mute">{k}</div>
             <div className="text-xl font-semibold tabular-nums">{v}</div>
           </div>
         ))}

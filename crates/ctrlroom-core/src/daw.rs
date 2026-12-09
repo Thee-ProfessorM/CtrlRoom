@@ -1,9 +1,10 @@
-//! Which music program CtrlRoom is working with.
-//! (Placeholder matching the shared design. The Reason branch owns the final version.)
+//! Which music program CtrlRoom is organizing. FL Studio is the original target.
+//! Each program keeps its own code in its own module (`reason`, `protools`); this file only
+//! names them so the app and the command line tool can switch between them.
 
 use serde::{Deserialize, Serialize};
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, Default)]
 #[serde(rename_all = "snake_case")]
 pub enum Daw {
     #[default]
@@ -13,6 +14,9 @@ pub enum Daw {
 }
 
 impl Daw {
+    pub fn all() -> [Daw; 3] {
+        [Daw::FlStudio, Daw::ProTools, Daw::Reason]
+    }
     pub fn key(self) -> &'static str {
         match self {
             Daw::FlStudio => "fl_studio",
@@ -27,10 +31,7 @@ impl Daw {
             Daw::Reason => "Reason",
         }
     }
-    pub fn all() -> [Daw; 3] {
-        [Daw::FlStudio, Daw::ProTools, Daw::Reason]
-    }
-    pub fn from_key(k: &str) -> Option<Daw> {
-        Daw::all().into_iter().find(|d| d.key() == k)
+    pub fn from_key(s: &str) -> Option<Daw> {
+        Daw::all().into_iter().find(|d| d.key() == s)
     }
 }

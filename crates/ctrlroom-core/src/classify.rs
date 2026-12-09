@@ -161,6 +161,33 @@ impl Rules {
     }
 }
 
+/// Map a category a plugin declares (VST3 sub categories like "Dynamics", "Synth") to ours.
+pub fn category_from_plugin_label(rules: &Rules, kind: Kind, label: &str) -> Option<String> {
+    let l = label.trim().to_lowercase();
+    let mapped = match (kind, l.as_str()) {
+        (_, "fx" | "instrument" | "mono" | "stereo" | "surround" | "up-downmix" | "external" | "onlyrt" | "onlyofflineprocess" | "nooffline") => return None,
+        (Kind::Effect, "eq") => "EQ",
+        (Kind::Effect, "dynamics") => "Dynamics",
+        (Kind::Effect, "distortion") => "Saturation",
+        (Kind::Effect, "reverb") => "Reverb",
+        (Kind::Effect, "delay") => "Delay",
+        (Kind::Effect, "modulation") => "Modulation",
+        (Kind::Effect, "pitch shift") => "Pitch Correction",
+        (Kind::Effect, "spatial") => "Stereo Imaging",
+        (Kind::Effect, "mastering") => "Mastering",
+        (Kind::Effect, "restoration") => "Restoration",
+        (Kind::Effect, "analyzer") => "Metering",
+        (Kind::Effect, "tools" | "network") => "Utility",
+        (Kind::Effect, "filter" | "generator") => "Creative FX",
+        (Kind::Generator, "synth") => "Synthesizers",
+        (Kind::Generator, "sampler") => "Samplers",
+        (Kind::Generator, "drum") => "Drums and Percussion",
+        (Kind::Generator, "piano") => "Keys and Pianos",
+        _ => return rules.category_from_label(kind, label),
+    };
+    rules.categories_for(kind).iter().find(|c| c.name == mapped).map(|c| c.name.clone())
+}
+
 /// Folder label without numbering or icons: "01 - 🎛️ EQ" -> "EQ", "⭐ FAVORITES" -> "FAVORITES".
 pub fn clean_label(s: &str) -> String {
     let mut t = s.trim();
@@ -299,7 +326,7 @@ impl<'a> InstalledIndex<'a> {
     }
 }
 
-fn match_rule<'r>(rules: &'r Rules, kind: Kind, names: &[String]) -> Option<&'r PluginRule> {
+pub fn match_rule<'r>(rules: &'r Rules, kind: Kind, names: &[String]) -> Option<&'r PluginRule> {
     let mut best: Option<(&PluginRule, usize)> = None;
     for name in names {
         let n = normalize_name(name);
@@ -464,6 +491,18 @@ pub fn classify(rules: &Rules, idx: &InstalledIndex, e: &Entry, ov: Option<&Over
             category = Some(c);
             category_source = Source::ExistingFolder;
             confidence = 0.65;
+        }
+    }
+    // Categories the plugin declares about itself (VST3 "Fx|EQ"), stored by the Reason and
+    // Pro Tools scans under `plugin_categories`. FL Studio's scan data never has this key.
+    if category.is_none() {
+        if let Some(cats) = installed.and_then(|p| p.nfo.get("plugin_categories")) {
+            if let Some((label, c)) = cats.split('|').find_map(|l| category_from_plugin_label(rules, e.kind, l).map(|c| (l, c))) {
+                reasons.push(format!("The plugin calls itself \"{}\"", label.trim()));
+                category = Some(c);
+                category_source = Source::InstalledMetadata;
+                confidence = 0.7;
+            }
         }
     }
     if category.is_none() {

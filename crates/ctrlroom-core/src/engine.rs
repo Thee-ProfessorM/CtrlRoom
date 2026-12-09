@@ -237,7 +237,10 @@ impl Engine {
         match self.daw {
             Daw::FlStudio => detect::candidates(&DetectEnv::system()),
             Daw::ProTools => crate::protools::candidates().into_iter().map(|c| pt_candidate(c, "Pro Tools default")).collect(),
-            Daw::Reason => Vec::new(),
+            Daw::Reason => crate::reason::default_root()
+                .map(|p| Candidate { looks_valid: p.is_dir(), path: p.to_string_lossy().into_owned(), source: "Reason default".into(), has_effects: false, has_generators: false, has_installed: false })
+                .into_iter()
+                .collect(),
         }
     }
 
@@ -279,7 +282,7 @@ impl Engine {
         let inv = match self.daw {
             Daw::FlStudio => inventory::scan(&root)?,
             Daw::ProTools => crate::protools::scan(&root, &self.rules)?,
-            Daw::Reason => bail!("Reason support is not ready yet."),
+            Daw::Reason => crate::reason::scan(&root)?,
         };
         let ov = self.store.overrides()?;
         let cls = classify::classify_all(&self.rules, &inv, &ov);

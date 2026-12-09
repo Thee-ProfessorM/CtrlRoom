@@ -123,3 +123,51 @@ fn copyright_and_bundle_id_vendors() {
     assert_eq!(aax::vendor_from_bundle_id("com.fabfilter.Pro-Q.AAX"), Some("Fabfilter".into()));
     assert_eq!(aax::vendor_from_bundle_id("Pro-Q"), None);
 }
+
+struct NoHost;
+impl crate::env::Host for NoHost {
+    fn running_fl(&self) -> Vec<String> {
+        vec!["FL64.exe".into()]
+    }
+    fn free_space(&self, _: &Path) -> Option<u64> {
+        None
+    }
+}
+
+#[test]
+fn engine_is_read_only_and_keeps_its_own_data() {
+    use crate::daw::Daw;
+    use crate::engine::{Engine, Patch};
+    use crate::env::AppPaths;
+    let t = tempfile::tempdir().unwrap();
+    let plugins = fake(t.path());
+    let base = AppPaths::at(t.path().join("data"));
+    let paths = Engine::paths_for(&base, Daw::ProTools);
+    assert!(paths.data_dir.ends_with("Pro Tools"));
+    let mut e = Engine::open_for(paths, Box::new(NoHost), Daw::ProTools).unwrap();
+    e.set_db_path(plugins.parent().unwrap()).unwrap();
+    let before = snapshot(&plugins);
+    let lib = e.scan().unwrap();
+    assert_eq!(lib.items.len(), 5);
+    assert_eq!(lib.pending_changes, 0);
+    assert!(lib.items.iter().all(|i| i.proposed_dir.is_none()));
+    let st = e.status();
+    assert!(st.db_ok && !st.can_apply && st.fl_running.is_empty());
+
+    // Corrections work and stay in the Pro Tools store.
+    let id = lib.items.iter().find(|i| i.stem == "Old Comp").unwrap().c.entry_id.clone();
+    let lib = e.update(&[id.clone()], &Patch { category: Some("Dynamics".into()), favorite: Some(true), ..Default::default() }).unwrap();
+    let it = lib.items.iter().find(|i| i.c.entry_id == id).unwrap();
+    assert_eq!(it.c.category.as_deref(), Some("Dynamics"));
+    assert!(it.c.favorite);
+    assert!(e.store.overrides().unwrap().contains_key(&id));
+    let fl = Engine::open(base, Box::new(NoHost)).unwrap();
+    assert!(fl.store.overrides().unwrap().is_empty());
+
+    // Every write path refuses.
+    assert!(e.plan().is_err());
+    assert!(e.apply(&Default::default()).is_err());
+    assert!(e.undo(&Default::default()).is_err());
+    assert!(e.create_backup().is_err());
+    assert_eq!(before, snapshot(&plugins));
+}

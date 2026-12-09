@@ -60,3 +60,9 @@ Their favorites use CATEGORY prefixes: COMP, DELAY, EQ, FX, LIMITER, MASTER, REV
 - Keep user docs (`docs/USER_GUIDE.md`) separate from developer docs.
 - Builds: GitHub Actions `.github/workflows/build.yml` makes the Windows installer and the Mac app (universal, ad-hoc signed, not notarized: no Apple developer account). Linux cross-build with mingw for quick Windows checks.
 - Updates: bump the version, push, wait for the build, then `scripts/publish-update.sh "notes"` copies signed files to the public CtrlRoom-updates repo. latest.json lists Windows and Mac.
+
+## Other DAWs (since 2026-12-09)
+
+- `daw.rs` names the program (FL Studio, Pro Tools, Reason). `plugin_files.rs` is a shared read-only scanner of installed plugin bundles (VST3 moduleinfo.json, Info.plist). Never opens binaries.
+- Reason: `src/reason/`. Reason has no plugin folders. It organizes devices with Categories and Tags (Favorite, Hidden, custom) in `Music/Reason Studios/Metadata/rs_user_device_metadata.json` (Reason 13.1+). Its format is undocumented, so writing it stays off until a real copy is read (read only, `ctrlroom-cli reason`) and the format confirmed. Ids are `rs:<kind>:<name>`. VST3 and VST2 copies merge into one device. Rack Extensions are not scanned yet (on-disk format unverified).
+- Pro Tools: `src/protools/` (other thread). Engine dispatch by DAW lives in engine.rs.

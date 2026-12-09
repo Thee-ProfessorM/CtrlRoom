@@ -20,6 +20,8 @@ pub mod inventory;
 pub mod lookup;
 pub mod model;
 pub mod nfo;
+pub mod plugin_files;
+pub mod reason;
 pub mod plan;
 pub mod protools;
 pub mod store;

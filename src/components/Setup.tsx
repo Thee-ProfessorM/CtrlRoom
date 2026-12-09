@@ -23,7 +23,7 @@ const TEXT: Record<Daw, { pick: string; found: string; none: ReactNode; intro: s
     pick: "Choose your Reason Studios folder",
     found: "Reason folders found on this computer",
     intro: "Let's find your Reason plugins. This only reads. Nothing changes yet.",
-    none: <>None found in the usual place. Click "Choose folder" and pick your <b className="text-fg">Reason Studios</b> folder.</>,
+    none: <>None found in the usual place. Click "Choose folder" and pick the <b className="text-fg">Reason Studios</b> folder inside your Music folder.</>,
   },
 };
 

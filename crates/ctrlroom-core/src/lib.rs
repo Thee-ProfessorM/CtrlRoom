@@ -10,6 +10,7 @@
 pub mod art;
 pub mod backup;
 pub mod classify;
+pub mod daw;
 pub mod detect;
 pub mod duplicates;
 pub mod engine;

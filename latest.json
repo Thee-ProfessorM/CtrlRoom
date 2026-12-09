@@ -1,0 +1,31 @@
+{
+  "version": "0.1.6",
+  "notes": "Bug fixes and improvements.",
+  "pub_date": "2026-12-09T00:43:05Z",
+  "platforms": {
+    "windows-x86_64": {
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSQ0pMM0dHSTMyeGl0R1hFOXg4c1hzZHFVZXByOTQ3SWl3N2Z5Y1dMNTByd1oxdzNZZStPa0xwNjVtVzZhVUY0ZStkMkRrZXdGVlNnMlhoK3hzaXNoMTZYT1pnTGdPNkFZPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2Nzc2NjkwCWZpbGU6Q3RybFJvb21fMC4xLjZfeDY0LXNldHVwLmV4ZQl2ZXJzaW9uOjAuMS42Cmo3VnZ3ZHNwQXhTZG9TNno4bDZodTZzaHUxbi94alNHWEFpRUhJUkRCdEtjREZWTjZhSnJCUzdNdFp6eURjQ09zcmpFYmJJZEZtY1FXS04rcGdERUFBPT0K",
+      "url": "https://raw.githubusercontent.com/Thee-ProfessorM/CtrlRoom-updates/main/releases/CtrlRoom_0.1.6_x64-setup.exe"
+    },
+    "windows-x86_64-nsis": {
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSQ0pMM0dHSTMyeGl0R1hFOXg4c1hzZHFVZXByOTQ3SWl3N2Z5Y1dMNTByd1oxdzNZZStPa0xwNjVtVzZhVUY0ZStkMkRrZXdGVlNnMlhoK3hzaXNoMTZYT1pnTGdPNkFZPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2Nzc2NjkwCWZpbGU6Q3RybFJvb21fMC4xLjZfeDY0LXNldHVwLmV4ZQl2ZXJzaW9uOjAuMS42Cmo3VnZ3ZHNwQXhTZG9TNno4bDZodTZzaHUxbi94alNHWEFpRUhJUkRCdEtjREZWTjZhSnJCUzdNdFp6eURjQ09zcmpFYmJJZEZtY1FXS04rcGdERUFBPT0K",
+      "url": "https://raw.githubusercontent.com/Thee-ProfessorM/CtrlRoom-updates/main/releases/CtrlRoom_0.1.6_x64-setup.exe"
+    },
+    "darwin-aarch64": {
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSQ0pMM0dHSTMyeHRZdGZ5S3VNWkwrdlNPVCtjamczOEdoTkhJZHAwYjNkajZCOWorR1JJRzFHdEQ3Z1U3YVYwOXdkSjMwNWFtRzQ5dFM3SlJnNWRtOGpzYlNmczJJMndRPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2Nzc2OTY1CWZpbGU6Q3RybFJvb20uYXBwLnRhci5negl2ZXJzaW9uOjAuMS42ClY0ai83Z2NUWHBadUVEN3hoQWRvRCszNlJGdHJRNW94SmhTaDhKVkE5UFIwS0R4b2VwY0ljakpDcjhmTEM2MjBGTlM0VDV5bS9sV3VUUmp1YU5sb0F3PT0K",
+      "url": "https://raw.githubusercontent.com/Thee-ProfessorM/CtrlRoom-updates/main/releases/CtrlRoom_0.1.6_universal.app.tar.gz"
+    },
+    "darwin-x86_64": {
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSQ0pMM0dHSTMyeHRZdGZ5S3VNWkwrdlNPVCtjamczOEdoTkhJZHAwYjNkajZCOWorR1JJRzFHdEQ3Z1U3YVYwOXdkSjMwNWFtRzQ5dFM3SlJnNWRtOGpzYlNmczJJMndRPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2Nzc2OTY1CWZpbGU6Q3RybFJvb20uYXBwLnRhci5negl2ZXJzaW9uOjAuMS42ClY0ai83Z2NUWHBadUVEN3hoQWRvRCszNlJGdHJRNW94SmhTaDhKVkE5UFIwS0R4b2VwY0ljakpDcjhmTEM2MjBGTlM0VDV5bS9sV3VUUmp1YU5sb0F3PT0K",
+      "url": "https://raw.githubusercontent.com/Thee-ProfessorM/CtrlRoom-updates/main/releases/CtrlRoom_0.1.6_universal.app.tar.gz"
+    },
+    "darwin-aarch64-app": {
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSQ0pMM0dHSTMyeHRZdGZ5S3VNWkwrdlNPVCtjamczOEdoTkhJZHAwYjNkajZCOWorR1JJRzFHdEQ3Z1U3YVYwOXdkSjMwNWFtRzQ5dFM3SlJnNWRtOGpzYlNmczJJMndRPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2Nzc2OTY1CWZpbGU6Q3RybFJvb20uYXBwLnRhci5negl2ZXJzaW9uOjAuMS42ClY0ai83Z2NUWHBadUVEN3hoQWRvRCszNlJGdHJRNW94SmhTaDhKVkE5UFIwS0R4b2VwY0ljakpDcjhmTEM2MjBGTlM0VDV5bS9sV3VUUmp1YU5sb0F3PT0K",
+      "url": "https://raw.githubusercontent.com/Thee-ProfessorM/CtrlRoom-updates/main/releases/CtrlRoom_0.1.6_universal.app.tar.gz"
+    },
+    "darwin-x86_64-app": {
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSQ0pMM0dHSTMyeHRZdGZ5S3VNWkwrdlNPVCtjamczOEdoTkhJZHAwYjNkajZCOWorR1JJRzFHdEQ3Z1U3YVYwOXdkSjMwNWFtRzQ5dFM3SlJnNWRtOGpzYlNmczJJMndRPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk2Nzc2OTY1CWZpbGU6Q3RybFJvb20uYXBwLnRhci5negl2ZXJzaW9uOjAuMS42ClY0ai83Z2NUWHBadUVEN3hoQWRvRCszNlJGdHJRNW94SmhTaDhKVkE5UFIwS0R4b2VwY0ljakpDcjhmTEM2MjBGTlM0VDV5bS9sV3VUUmp1YU5sb0F3PT0K",
+      "url": "https://raw.githubusercontent.com/Thee-ProfessorM/CtrlRoom-updates/main/releases/CtrlRoom_0.1.6_universal.app.tar.gz"
+    }
+  }
+}

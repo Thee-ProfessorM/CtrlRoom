@@ -75,7 +75,7 @@ export function Inspector({ items, all, rules, extraCategories, mode, collection
             <div className="text-[16px] font-semibold leading-tight break-words">{multi ? "Edit several plugins" : first.display_name}</div>
             {!multi && (
               <div className="text-xs text-mute mt-1 break-words">
-                {first.kind === "generator" ? "Instrument" : "Effect"} · FL name: {first.stem}
+                {first.kind === "generator" ? "Instrument" : "Effect"}{first.location ? "" : ` · FL name: ${first.stem}`}
               </div>
             )}
           </div>
@@ -244,11 +244,12 @@ export function Inspector({ items, all, rules, extraCategories, mode, collection
             </div>
 
             <div className="rounded-lg border border-line p-3 flex flex-col gap-2 text-xs">
-              <div className="text-mute">Location in FL Studio</div>
+              <div className="text-mute">{first.location ? "Plugin file (CtrlRoom never changes it)" : "Location in FL Studio"}</div>
               <div className="flex items-start gap-1.5">
                 <FolderOpen size={13} className="mt-0.5 flex-none text-dim" />
-                <span className="break-all">{first.rel_dir}</span>
+                <span className="break-all">{first.location ?? first.rel_dir}</span>
               </div>
+              {first.turned_off && <div className="text-warn">Turned off in Pro Tools (it sits in the Plug-Ins (Unused) folder).</div>}
               {first.proposed_dir && first.proposed_dir !== first.rel_dir && (
                 <div className="flex items-start gap-1.5 text-accent">
                   <ArrowRight size={13} className="mt-0.5 flex-none" />

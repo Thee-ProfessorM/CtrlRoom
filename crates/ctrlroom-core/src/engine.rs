@@ -58,6 +58,12 @@ pub struct LibraryItem {
     /// How many projects use it.
     pub used_in: u32,
     pub last_project: Option<String>,
+    /// For programs CtrlRoom only browses: where the plugin lives (never changed).
+    #[serde(default)]
+    pub location: Option<String>,
+    /// Pro Tools: the plugin sits in "Plug-Ins (Unused)", so Pro Tools does not load it.
+    #[serde(default)]
+    pub turned_off: bool,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -324,6 +330,8 @@ impl Engine {
                     last_used: u.last_used,
                     used_in: u.projects,
                     last_project: u.last_project,
+                    location: if self.daw == Daw::FlStudio { None } else { e.nfo.get("path").cloned() },
+                    turned_off: e.nfo.get("enabled").is_some_and(|v| v == "no"),
                     c: c.clone(),
                     stem: e.stem.clone(),
                     rel_dir: e.rel_dir.clone(),

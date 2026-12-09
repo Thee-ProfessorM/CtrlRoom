@@ -13,6 +13,10 @@ export type Source =
   | "unknown";
 
 export interface LibraryItem {
+  /** Programs CtrlRoom only browses: where the plugin file lives. */
+  location?: string | null;
+  /** Pro Tools: plugin is in the Plug-Ins (Unused) folder. */
+  turned_off?: boolean;
   entry_id: string;
   kind: Kind;
   display_name: string;
@@ -93,7 +97,20 @@ export const FOLDER_ICONS: Record<string, string> = {
   Orchestral: "🎻", Modular: "🔌", Romplers: "💽", "Instrument Suites": "🧰", Uncategorized: "❓",
 };
 
+export type Daw = "fl_studio" | "pro_tools" | "reason";
+
+export const DAWS: { key: Daw; label: string }[] = [
+  { key: "fl_studio", label: "FL Studio" },
+  { key: "pro_tools", label: "Pro Tools" },
+  { key: "reason", label: "Reason" },
+];
+
+export const dawLabel = (d: Daw | undefined) => DAWS.find((x) => x.key === d)?.label ?? "FL Studio";
+
 export interface Status {
+  daw: Daw;
+  /** False when CtrlRoom only shows the plugins and never changes files (Pro Tools, Reason). */
+  can_apply: boolean;
   db_path: string | null;
   db_ok: boolean;
   fl_running: string[];
@@ -225,6 +242,7 @@ export interface Patch {
 
 export const api = {
   status: () => invoke<Status>("status"),
+  setDaw: (daw: Daw) => invoke<Status>("set_daw", { daw }),
   settings: () => invoke<AppSettings>("settings"),
   detect: () => invoke<Candidate[]>("detect"),
   setDbPath: (path: string) => invoke<Candidate>("set_db_path", { path }),

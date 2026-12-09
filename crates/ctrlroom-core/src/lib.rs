@@ -20,6 +20,7 @@ pub mod lookup;
 pub mod model;
 pub mod nfo;
 pub mod plan;
+pub mod protools;
 pub mod store;
 pub mod synth;
 pub mod txn;

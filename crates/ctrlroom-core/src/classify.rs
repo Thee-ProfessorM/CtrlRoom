@@ -341,6 +341,23 @@ fn match_keyword<'r>(rules: &'r Rules, kind: Kind, name: &str) -> Option<&'r Key
     })
 }
 
+/// Effect or instrument, for plugin lists that do not say (Pro Tools AAX bundles).
+/// Uses only CtrlRoom's library and instrument keywords. `None` when there is no evidence.
+pub fn guess_kind(rules: &Rules, names: &[String]) -> Option<(Kind, String)> {
+    if let Some(r) = match_rule(rules, Kind::Generator, names).filter(|r| r.kind == Some(Kind::Generator)) {
+        return Some((Kind::Generator, format!("Known instrument \"{}\"", r.name)));
+    }
+    if let Some(r) = match_rule(rules, Kind::Effect, names).filter(|r| r.kind != Some(Kind::Generator)) {
+        return Some((Kind::Effect, format!("Known effect \"{}\"", r.name)));
+    }
+    for n in names {
+        if let Some(k) = match_keyword(rules, Kind::Generator, n).filter(|k| k.kind == Some(Kind::Generator) || rules.categories_for(Kind::Effect).iter().all(|c| c.name != k.category)) {
+            return Some((Kind::Generator, format!("Name contains \"{}\"", k.word)));
+        }
+    }
+    None
+}
+
 /// Classify every entry. `overrides` are keyed by entry id and always win.
 pub fn classify_all(rules: &Rules, inv: &Inventory, overrides: &HashMap<String, Override>) -> Vec<Classification> {
     let mut idx = InstalledIndex::new(&inv.installed);

@@ -121,8 +121,9 @@ jobs:
 
   # Signed update files for both systems go to the private "update-out" branch. A Claude
   # session then copies them to the public CtrlRoom-updates repo (scripts/publish-update.sh).
+  # Pull requests get the same files on "test-build-pr-<number>", for testers. Never published.
   update-out:
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' || github.event_name == 'pull_request'
     needs: [test-and-build, mac]
     runs-on: ubuntu-latest
     steps:
@@ -150,9 +151,11 @@ jobs:
           python3 scripts/update_manifest.py out > latest.json
           mv latest.json out/
           cd out
-          git init -q -b update-out
+          OUT_BRANCH=update-out
+          if [ "${{ github.event_name }}" = "pull_request" ]; then OUT_BRANCH="test-build-pr-${{ github.event.number }}"; fi
+          git init -q -b "$OUT_BRANCH"
           git config user.name "CtrlRoom build"
           git config user.email "actions@github.com"
           git add -A
           git commit -q -m "Signed update files from run ${{ github.run_id }}"
-          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" update-out
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" "$OUT_BRANCH"

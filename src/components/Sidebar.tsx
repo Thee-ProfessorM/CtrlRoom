@@ -46,6 +46,8 @@ interface Props {
   onDrop: (ids: string[], target: Section) => void;
   onNewCollection: () => void;
   duplicateCount: number;
+  /** False for programs CtrlRoom only browses (no backups, no project usage). */
+  canApply?: boolean;
 }
 
 function Row({
@@ -110,7 +112,7 @@ function Group({ title, open, onToggle, children, action }: { title: string; ope
   );
 }
 
-export function Sidebar({ items, section, onSection, collections, categoryOrder, onDrop, onNewCollection, duplicateCount }: Props) {
+export function Sidebar({ items, section, onSection, collections, categoryOrder, onDrop, onNewCollection, duplicateCount, canApply = true }: Props) {
   const [open, setOpen] = useState({ makers: false, fx: true, gen: true, coll: true });
   const counts = useMemo(() => {
     const makers = new Map<string, number>();
@@ -148,8 +150,12 @@ export function Sidebar({ items, section, onSection, collections, categoryOrder,
       <Row icon={<Piano size={15} />} label="Instruments" count={n((i) => i.kind === "generator")} active={is({ type: "kind", kind: "generator" })} onClick={() => onSection({ type: "kind", kind: "generator" })} />
       <Row icon={<AudioLines size={15} />} label="Effects" count={n((i) => i.kind === "effect")} active={is({ type: "kind", kind: "effect" })} onClick={() => onSection({ type: "kind", kind: "effect" })} />
       <Row icon={<Copy size={15} />} label="Possible Duplicates" count={duplicateCount} active={is({ type: "duplicates" })} onClick={() => onSection({ type: "duplicates" })} />
-      <Row icon={<Hourglass size={15} />} label="Not Used Lately" count={unusedCount(items)} active={is({ type: "unused" })} onClick={() => onSection({ type: "unused" })} />
-      <Row icon={<Archive size={15} />} label="Backups" active={is({ type: "backups" })} onClick={() => onSection({ type: "backups" })} />
+      {canApply && (
+        <>
+          <Row icon={<Hourglass size={15} />} label="Not Used Lately" count={unusedCount(items)} active={is({ type: "unused" })} onClick={() => onSection({ type: "unused" })} />
+          <Row icon={<Archive size={15} />} label="Backups" active={is({ type: "backups" })} onClick={() => onSection({ type: "backups" })} />
+        </>
+      )}
 
       <Group title="EFFECT CATEGORIES" open={open.fx} onToggle={() => setOpen({ ...open, fx: !open.fx })}>
         {catList("effect").map((c) => (

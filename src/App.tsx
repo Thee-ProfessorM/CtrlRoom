@@ -18,13 +18,14 @@ import {
   Globe,
 } from "lucide-react";
 import type { CategoryRules, Collection, DuplicateGroup, Library, LibraryItem, Patch, Plan, Status, TxnReport } from "./api";
-import { api, errText, when } from "./api";
+import { api, dawLabel, errText, when } from "./api";
 import { isPending, matches, sortItems, type SortKey } from "./search";
 import { Gallery } from "./components/Gallery";
 import { Sidebar, type Section } from "./components/Sidebar";
 import { Inspector } from "./components/Inspector";
 import { PreviewDialog } from "./components/PreviewDialog";
 import { BackupsView } from "./components/BackupsView";
+import { DawSwitcher } from "./components/DawSwitcher";
 import { DuplicatesView } from "./components/DuplicatesView";
 import { SettingsDialog } from "./components/SettingsDialog";
 import { Setup } from "./components/Setup";
@@ -283,6 +284,7 @@ export default function App() {
     if (!status.db_path || !status.db_ok) {
       return (
         <Setup
+          daw={status.daw}
           onReady={async () => {
             await refreshStatus();
             afterLibrary(await api.library());
@@ -298,6 +300,8 @@ export default function App() {
   }
 
   const flRunning = status.fl_running;
+  const canApply = status.can_apply !== false;
+  const program = dawLabel(status.daw);
   const catOrder = {
     effect: status.layout.effect_categories.map((c) => c.name),
     generator: status.layout.generator_categories.map((c) => c.name),
@@ -326,6 +330,7 @@ export default function App() {
             Ctrl<span className="text-accent">Room</span>
           </span>
         </div>
+        <DawSwitcher daw={status.daw ?? "fl_studio"} onError={(m) => notify(m, "bad")} />
         <div className="relative flex-1 max-w-[460px]">
           <Search size={15} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-dim" />
           <input
@@ -342,7 +347,7 @@ export default function App() {
           )}
         </div>
         <div className="flex-1" />
-        <button className="btn" onClick={scan} disabled={!!busy} title="Read your FL Studio plugin database again (read only)">
+        <button className="btn" onClick={scan} disabled={!!busy} title={`Read your ${program} plugins again (read only)`}>
           {busy === "scan" ? <Spinner /> : <ScanLine size={15} />} Scan Library
         </button>
         <button
@@ -356,12 +361,20 @@ export default function App() {
         >
           <Wand2 size={15} /> Auto-Organize
         </button>
-        <button className="btn" onClick={preview} disabled={!!busy}>
-          {busy === "plan" ? <Spinner /> : <Eye size={15} />} Preview Changes
-        </button>
-        <button className="btn btn-primary" onClick={preview} disabled={!!busy || lib.pending_changes === 0} title="Preview first, then apply">
-          <HardDriveDownload size={15} /> Apply to FL Studio
-        </button>
+        {canApply ? (
+          <>
+            <button className="btn" onClick={preview} disabled={!!busy}>
+              {busy === "plan" ? <Spinner /> : <Eye size={15} />} Preview Changes
+            </button>
+            <button className="btn btn-primary" onClick={preview} disabled={!!busy || lib.pending_changes === 0} title="Preview first, then apply">
+              <HardDriveDownload size={15} /> Apply to FL Studio
+            </button>
+          </>
+        ) : (
+          <span className="text-xs text-mute px-2" title={`CtrlRoom sorts your ${program} plugins here. It never changes files in ${program}.`}>
+            Browse only. {program} is never changed.
+          </span>
+        )}
         <button className="btn !px-2" onClick={() => setShowSettings(true)} aria-label="Settings" title="Settings">
           <Settings size={16} />
         </button>
@@ -392,6 +405,7 @@ export default function App() {
           onDrop={onDrop}
           onNewCollection={() => setNewCollection("")}
           duplicateCount={dupes.length}
+          canApply={canApply}
         />
 
         <main className="flex-1 flex flex-col min-w-0">
@@ -516,7 +530,7 @@ export default function App() {
       <footer className="h-7 flex-none flex items-center gap-5 px-4 bg-side border-t border-line text-[11px] text-mute">
         <span>Total <b className="text-fg font-medium">{items.length}</b></span>
         <FootFilter on={only === "all"} onClick={() => setOnly("all")} label="Matching" count={matching.length} title="Show everything that matches your search" />
-        <FootFilter on={only === "pending"} onClick={() => setOnly(only === "pending" ? "all" : "pending")} label="Pending changes" count={pendingCount} tone={pendingCount ? "text-accent" : ""} title="Show only plugins that will move or be renamed" />
+        {canApply && <FootFilter on={only === "pending"} onClick={() => setOnly(only === "pending" ? "all" : "pending")} label="Pending changes" count={pendingCount} tone={pendingCount ? "text-accent" : ""} title="Show only plugins that will move or be renamed" />}
         <FootFilter on={only === "uncategorized"} onClick={() => setOnly(only === "uncategorized" ? "all" : "uncategorized")} label="Uncategorized" count={uncatCount} tone={uncatCount ? "text-warn" : ""} title="Show only plugins with no category yet" />
         <span>Last scan {when(lib.last_scan)}</span>
         <span className="flex-1" />

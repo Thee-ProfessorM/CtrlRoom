@@ -4,6 +4,7 @@ use ctrlroom_core::engine::{AppSettings, Library, Patch, Status};
 use ctrlroom_core::env::{AppPaths, RealHost};
 use ctrlroom_core::plan::{LayoutSettings, Plan};
 use ctrlroom_core::txn::{Faults, Journal, TxnReport};
+use ctrlroom_core::daw::Daw;
 use ctrlroom_core::{backup::BackupSummary, detect::Candidate, duplicates::DuplicateGroup, store::Collection, Engine};
 use std::io::Write;
 use std::path::PathBuf;
@@ -33,6 +34,31 @@ fn log_line(e: &Engine, msg: &str) {
     if let Ok(mut f) = std::fs::OpenOptions::new().create(true).append(true).open(path) {
         let _ = writeln!(f, "{} {msg}", ctrlroom_core::util::now_iso());
     }
+}
+
+/// File in CtrlRoom's base data folder that remembers which program was open last.
+fn daw_file(base: &AppPaths) -> PathBuf {
+    base.data_dir.join("current-program.txt")
+}
+
+fn open_engine(base: &AppPaths, daw: Daw) -> anyhow::Result<Engine> {
+    Engine::open_for(Engine::paths_for(base, daw), Box::new(RealHost), daw)
+}
+
+/// Switch CtrlRoom to another music program. Each program keeps its own data.
+#[tauri::command]
+async fn set_daw(state: State<'_, Shared>, daw: String) -> R<Status> {
+    let d = Daw::from_key(&daw).ok_or_else(|| format!("Unknown program {daw}"))?;
+    with(&state, move |e| {
+        if e.daw != d {
+            let base = AppPaths::default_location()?;
+            *e = open_engine(&base, d)?;
+            std::fs::write(daw_file(&base), d.key())?;
+            log_line(e, &format!("switched to {}", d.label()));
+        }
+        Ok(e.status())
+    })
+    .await
 }
 
 #[tauri::command]
@@ -416,7 +442,8 @@ async fn delete_profile(state: State<'_, Shared>, name: String) -> R<()> {
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     let paths = AppPaths::default_location().expect("local app data folder");
-    let engine = Engine::open(paths, Box::new(RealHost)).expect("open CtrlRoom data");
+    let daw = std::fs::read_to_string(daw_file(&paths)).ok().and_then(|k| Daw::from_key(k.trim())).unwrap_or_default();
+    let engine = open_engine(&paths, daw).or_else(|_| open_engine(&paths, Daw::FlStudio)).expect("open CtrlRoom data");
     let shared: Shared = Arc::new(Mutex::new(engine));
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
@@ -425,6 +452,7 @@ pub fn run() {
         .plugin(tauri_plugin_process::init())
         .manage(shared)
         .invoke_handler(tauri::generate_handler![
+            set_daw,
             status,
             settings,
             detect,

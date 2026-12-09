@@ -10,6 +10,7 @@
 pub mod art;
 pub mod backup;
 pub mod classify;
+pub mod daw;
 pub mod detect;
 pub mod duplicates;
 pub mod engine;
@@ -19,7 +20,10 @@ pub mod inventory;
 pub mod lookup;
 pub mod model;
 pub mod nfo;
+pub mod plugin_files;
+pub mod reason;
 pub mod plan;
+pub mod protools;
 pub mod store;
 pub mod synth;
 pub mod txn;

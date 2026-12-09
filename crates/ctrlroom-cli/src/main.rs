@@ -6,6 +6,7 @@
 //! ctrlroom-cli library <database> [data-dir]   print what the app would show, as JSON
 //! ctrlroom-cli dump <database> [data-dir]      everything the interface shows, as JSON
 //! ctrlroom-cli apply <database> <data-dir>     apply the plan (synthetic data only!)
+//! ctrlroom-cli reason [reason-folder]          read-only: Reason plugins, proposed tags, tag file shape
 
 use anyhow::{bail, Result};
 use ctrlroom_core::env::{AppPaths, RealHost};
@@ -61,8 +62,22 @@ fn main() -> Result<()> {
             });
             println!("{}", serde_json::to_string(&out)?);
         }
+        "reason" => {
+            // Read only. Lists Reason's plugins and the tags CtrlRoom would give them.
+            use ctrlroom_core::{classify, reason};
+            let root = args.get(1).map(PathBuf::from).or_else(reason::default_root).expect("Reason folder");
+            let rules = classify::Rules::bundled()?;
+            let inv = reason::scan(&root)?;
+            let classes = classify::classify_all(&rules, &inv, &Default::default());
+            let out = serde_json::json!({
+                "metadata": reason::inspect_metadata(&root),
+                "problems": inv.problems,
+                "preview": reason::preview(&inv, &classes),
+            });
+            println!("{}", serde_json::to_string_pretty(&out)?);
+        }
         _ => {
-            eprintln!("commands: synth, scan, plan, library, dump, apply");
+            eprintln!("commands: synth, scan, plan, library, dump, apply, reason");
         }
     }
     Ok(())

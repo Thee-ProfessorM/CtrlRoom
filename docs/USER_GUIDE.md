@@ -145,6 +145,16 @@ You can also pick any backup and click Restore. CtrlRoom backs up your current f
 
 When you install new plugins and add them in FL Studio's Plugin Manager, open CtrlRoom and click Scan Library. New entries appear in Recently Added with a "New" badge, already sorted. Check them, then Preview and Apply.
 
+## Pro Tools
+
+Pick Pro Tools in the box at the top left. CtrlRoom finds your plugins in the Avid Plug-Ins folder.
+
+- Pro Tools does not let anyone add their own folders to its plugin menu. It only sorts by type or by maker.
+- So in Pro Tools mode CtrlRoom is a browser. You sort, star, tag and search your plugins here.
+- CtrlRoom never changes anything in Pro Tools. There is no Apply button in this mode.
+- Tip: in Pro Tools, go to Setup > Preferences > Display and set "Organize Plug-in Menus By" to Category and Manufacturer.
+- Your FL Studio sorting and your Pro Tools sorting are kept apart.
+
 ## Settings
 
 - How to organize: Category (default), Manufacturer, Hybrid (category then maker) or Custom (your own folders).

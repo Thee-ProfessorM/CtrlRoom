@@ -2,6 +2,7 @@
 
 use crate::backup::{self, BackupSummary};
 use crate::classify::{self, Rules};
+use crate::daw::Daw;
 use crate::detect::{self, Candidate, DetectEnv};
 use crate::duplicates::{self, DuplicateGroup};
 use crate::env::{AppPaths, Host};
@@ -57,6 +58,12 @@ pub struct LibraryItem {
     /// How many projects use it.
     pub used_in: u32,
     pub last_project: Option<String>,
+    /// For programs CtrlRoom only browses: where the plugin lives (never changed).
+    #[serde(default)]
+    pub location: Option<String>,
+    /// Pro Tools: the plugin sits in "Plug-Ins (Unused)", so Pro Tools does not load it.
+    #[serde(default)]
+    pub turned_off: bool,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -100,9 +107,14 @@ pub struct Status {
     pub backups_dir: String,
     pub layout: LayoutSettings,
     pub version: String,
+    /// Which program this engine works with.
+    pub daw: Daw,
+    /// False for programs where CtrlRoom only shows plugins and never changes files.
+    pub can_apply: bool,
 }
 
 pub struct Engine {
+    pub daw: Daw,
     pub paths: AppPaths,
     pub store: Store,
     pub rules: Rules,
@@ -115,7 +127,22 @@ pub struct Engine {
 }
 
 impl Engine {
+    /// FL Studio engine (the original CtrlRoom).
     pub fn open(paths: AppPaths, host: Box<dyn Host>) -> Result<Engine> {
+        Engine::open_for(paths, host, Daw::FlStudio)
+    }
+
+    /// Where an engine for `daw` keeps its data. FL Studio uses the base folder (as
+    /// before), other programs get their own sub folder so corrections never mix.
+    pub fn paths_for(base: &AppPaths, daw: Daw) -> AppPaths {
+        match daw {
+            Daw::FlStudio => base.clone(),
+            _ => AppPaths::at(base.data_dir.join(daw.label())),
+        }
+    }
+
+    /// Engine for one program. `paths` should come from [`Engine::paths_for`].
+    pub fn open_for(paths: AppPaths, host: Box<dyn Host>, daw: Daw) -> Result<Engine> {
         paths.ensure()?;
         let store = Store::open(&paths.db_file())?;
         let mut paths = paths;
@@ -124,7 +151,7 @@ impl Engine {
             paths.backups_dir = PathBuf::from(b);
         }
         let rules = Rules::load(Some(&paths.user_rules()))?;
-        Ok(Engine { paths, store, rules, host, inv: None, cls: Vec::new(), diff: ScanDiff::default(), snaps: HashMap::new() })
+        Ok(Engine { daw, paths, store, rules, host, inv: None, cls: Vec::new(), diff: ScanDiff::default(), snaps: HashMap::new() })
     }
 
     pub fn settings(&self) -> AppSettings {
@@ -172,31 +199,73 @@ impl Engine {
     }
 
     fn require_db(&self) -> Result<PathBuf> {
-        self.db_path().ok_or_else(|| anyhow!("Choose your FL Studio plugin database folder first."))
+        self.db_path().ok_or_else(|| match self.daw {
+            Daw::FlStudio => anyhow!("Choose your FL Studio plugin database folder first."),
+            Daw::ProTools => anyhow!("Choose your Pro Tools plugin folder first."),
+            Daw::Reason => anyhow!("Choose your Reason folder first."),
+        })
+    }
+
+    /// FL Studio is the only program where CtrlRoom moves files. For the others it is a
+    /// browser, so every write path refuses.
+    pub fn can_apply(&self) -> bool {
+        self.daw == Daw::FlStudio
+    }
+
+    fn require_apply(&self) -> Result<()> {
+        if !self.can_apply() {
+            bail!("CtrlRoom only shows your {} plugins. It does not change any files there.", self.daw.label());
+        }
+        Ok(())
     }
 
     pub fn status(&self) -> Status {
         let db = self.db_path();
         Status {
-            db_ok: db.as_ref().is_some_and(|p| detect::describe(p, "").looks_valid),
+            db_ok: db.as_ref().is_some_and(|p| match self.daw {
+                Daw::FlStudio => detect::describe(p, "").looks_valid,
+                _ => p.is_dir(),
+            }),
             db_path: db.map(|p| p.to_string_lossy().into_owned()),
-            fl_running: self.host.running_fl(),
+            fl_running: if self.daw == Daw::FlStudio { self.host.running_fl() } else { Vec::new() },
             last_scan: self.store.last_scan().ok().flatten(),
             pending_recovery: txn::pending(&self.paths).unwrap_or_default().iter().map(|j| j.created_at.clone()).collect(),
             data_dir: self.paths.data_dir.to_string_lossy().into_owned(),
             backups_dir: self.paths.backups_dir.to_string_lossy().into_owned(),
             layout: self.layout(),
             version: env!("CARGO_PKG_VERSION").to_string(),
+            daw: self.daw,
+            can_apply: self.can_apply(),
         }
     }
 
     pub fn detect(&self) -> Vec<Candidate> {
-        detect::candidates(&DetectEnv::system())
+        match self.daw {
+            Daw::FlStudio => detect::candidates(&DetectEnv::system()),
+            Daw::ProTools => crate::protools::candidates().into_iter().map(|c| pt_candidate(c, "Pro Tools default")).collect(),
+            Daw::Reason => crate::reason::default_root()
+                .map(|p| Candidate { looks_valid: p.is_dir(), path: p.to_string_lossy().into_owned(), source: "Reason default".into(), has_effects: false, has_generators: false, has_installed: false })
+                .into_iter()
+                .collect(),
+        }
     }
 
     pub fn set_db_path(&mut self, path: &Path) -> Result<Candidate> {
-        let c = detect::resolve_user_choice(path)
-            .ok_or_else(|| anyhow!("That folder does not look like an FL Studio plugin database. It should contain Effects, Generators or Installed folders."))?;
+        let c = match self.daw {
+            Daw::FlStudio => detect::resolve_user_choice(path)
+                .ok_or_else(|| anyhow!("That folder does not look like an FL Studio plugin database. It should contain Effects, Generators or Installed folders."))?,
+            Daw::ProTools => {
+                let p = crate::protools::resolve_user_choice(path)
+                    .ok_or_else(|| anyhow!("That folder has no Pro Tools plugins. Pick the Avid Plug-Ins folder (Common Files > Avid > Audio > Plug-Ins)."))?;
+                pt_candidate(crate::protools::describe(&p), "Chosen by you")
+            }
+            Daw::Reason => {
+                if !path.is_dir() {
+                    bail!("That folder does not exist.");
+                }
+                Candidate { path: path.to_string_lossy().into_owned(), source: "Chosen by you".into(), has_effects: false, has_generators: false, has_installed: false, looks_valid: true }
+            }
+        };
         let mut s = self.settings();
         s.db_path = Some(c.path.clone());
         self.save_settings(&s)?;
@@ -216,7 +285,11 @@ impl Engine {
     /// Read-only scan of the database, then classify and remember what is new.
     pub fn scan(&mut self) -> Result<Library> {
         let root = self.require_db()?;
-        let inv = inventory::scan(&root)?;
+        let inv = match self.daw {
+            Daw::FlStudio => inventory::scan(&root)?,
+            Daw::ProTools => crate::protools::scan(&root, &self.rules)?,
+            Daw::Reason => crate::reason::scan(&root)?,
+        };
         let ov = self.store.overrides()?;
         let cls = classify::classify_all(&self.rules, &inv, &ov);
         self.diff = self.store.record_scan(&inv, &cls)?;
@@ -240,8 +313,8 @@ impl Engine {
 
     pub fn library(&self) -> Result<Library> {
         let inv = self.inv()?;
-        let plan = plan::build_plan(inv, &self.cls, &self.layout());
-        let proposed: HashMap<&str, &plan::PlanItem> = plan.items.iter().map(|i| (i.entry_id.as_str(), i)).collect();
+        let plan = self.can_apply().then(|| plan::build_plan(inv, &self.cls, &self.layout()));
+        let proposed: HashMap<&str, &plan::PlanItem> = plan.iter().flat_map(|p| p.items.iter()).map(|i| (i.entry_id.as_str(), i)).collect();
         let seen = self.store.first_seen()?;
         let collections = self.store.collections()?;
         let art = self.paths.artwork();
@@ -257,6 +330,8 @@ impl Engine {
                     last_used: u.last_used,
                     used_in: u.projects,
                     last_project: u.last_project,
+                    location: if self.daw == Daw::FlStudio { None } else { e.nfo.get("path").cloned() },
+                    turned_off: e.nfo.get("enabled").is_some_and(|v| v == "no"),
                     c: c.clone(),
                     stem: e.stem.clone(),
                     rel_dir: e.rel_dir.clone(),
@@ -279,7 +354,7 @@ impl Engine {
             loose_files: inv.loose_files.len(),
             diff: self.diff.clone(),
             last_scan: self.store.last_scan()?,
-            pending_changes: plan.items.iter().filter(|i| i.status != plan::ItemStatus::Unchanged).count(),
+            pending_changes: plan.iter().flat_map(|p| p.items.iter()).filter(|i| i.status != plan::ItemStatus::Unchanged).count(),
         })
     }
 
@@ -347,6 +422,7 @@ impl Engine {
     }
 
     pub fn plan(&self) -> Result<Plan> {
+        self.require_apply()?;
         Ok(plan::build_plan(self.inv()?, &self.cls, &self.layout()))
     }
 
@@ -356,6 +432,7 @@ impl Engine {
 
     /// Apply the current plan to the real FL Studio folders.
     pub fn apply(&mut self, faults: &Faults) -> Result<TxnReport> {
+        self.require_apply()?;
         let root = self.require_db()?;
         let plan = self.plan()?;
         if !plan.has_changes() {
@@ -409,6 +486,7 @@ impl Engine {
     }
 
     pub fn create_backup(&self) -> Result<BackupSummary> {
+        self.require_apply()?;
         let root = self.require_db()?;
         let m = backup::create_backup(&root, &self.paths, self.host.as_ref(), "Manual backup", None, &Default::default())?;
         let s = backup::list_backups(&self.paths)?.into_iter().find(|b| b.id == m.id).ok_or_else(|| anyhow!("backup vanished"))?;
@@ -421,6 +499,7 @@ impl Engine {
     }
 
     pub fn restore(&mut self, id: &str, faults: &Faults) -> Result<TxnReport> {
+        self.require_apply()?;
         let root = self.require_db()?;
         let r = txn::restore_backup(&root, id, &self.paths, self.host.as_ref(), faults)?;
         self.after_txn(&r)?;
@@ -428,6 +507,7 @@ impl Engine {
     }
 
     pub fn undo(&mut self, faults: &Faults) -> Result<TxnReport> {
+        self.require_apply()?;
         let root = self.require_db()?;
         let r = txn::undo_last(&root, &self.paths, self.host.as_ref(), faults)?;
         self.after_txn(&r)?;
@@ -560,6 +640,9 @@ impl Engine {
 
     /// The last project reading, if any.
     pub fn usage(&self) -> Option<crate::usage::UsageReport> {
+        if self.daw != Daw::FlStudio {
+            return None;
+        }
         self.store.get("usage").ok().flatten()
     }
 
@@ -569,6 +652,9 @@ impl Engine {
 
     /// Read the project folders now (read only) and remember the result.
     pub fn scan_projects(&self) -> Result<crate::usage::UsageReport> {
+        if self.daw != Daw::FlStudio {
+            bail!("Reading projects works for FL Studio only for now.");
+        }
         let dirs = self.project_dirs();
         if dirs.is_empty() {
             bail!("CtrlRoom could not find your FL Studio projects folder. Choose it in Settings.");
@@ -604,4 +690,15 @@ fn art_key(id: &str) -> String {
 fn custom_art_path(dir: &Path, id: &str) -> Option<PathBuf> {
     let k = art_key(id);
     ["png", "jpg", "jpeg", "bmp", "gif", "webp"].iter().map(|e| dir.join(format!("{k}.{e}"))).find(|p| p.exists())
+}
+
+fn pt_candidate(c: crate::protools::PtCandidate, source: &str) -> Candidate {
+    Candidate {
+        looks_valid: c.exists && c.plugin_count + c.unused_count > 0,
+        path: c.path,
+        source: source.to_string(),
+        has_effects: false,
+        has_generators: false,
+        has_installed: false,
+    }
 }

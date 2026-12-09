@@ -135,6 +135,7 @@ pub fn scan_with(root: &Path, dirs: &[PathBuf], rules: &Rules) -> Result<Invento
         }
         let mut nfo = BTreeMap::new();
         nfo.insert("formats".to_string(), list.iter().map(|(p, _)| p.format.label()).collect::<Vec<_>>().join(", "));
+        nfo.insert("path".to_string(), best.path.clone());
         entries.push(Entry {
             id,
             kind,
